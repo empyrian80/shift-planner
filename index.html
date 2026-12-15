@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>교대근무 다이어리 플래너</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-bg: #fbf8f3;
+      --paper-card: #fffdf9;
+      --paper-border: #e5dccb;
+      --ink-main: #2d2620;
+      --ink-muted: #75685c;
+      --leather-dark: #3b2d23;
+      --accent-warm: #9a5b34;
+      --red-holiday: #c93b3b;
+      --blue-sat: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #efe7d8 0%, #e4d8c3 100%);
+      color: var(--ink-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 다이어리 바인더 느낌의 프레임 */
+    .diary-shell {
+      background: var(--paper-bg);
+      border: 1px solid var(--paper-border);
+      box-shadow: 0 20px 50px rgba(45, 38, 32, 0.14);
+    }
+
+    .binder-spine {
+      background: repeating-linear-gradient(
+        to bottom,
+        #3b2d23 0px,
+        #3b2d23 36px,
+        #231913 36px,
+        #231913 40px
+      );
+      position: relative;
+    }
+
+    .binder-ring {
+      width: 18px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b8bec7, #f3f5f8, #8c939e);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* 책갈피 탭 */
+    .bookmark-tab {
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .bookmark-tab:hover {
+      transform: translateX(3px);
+      filter: brightness(1.03);
+    }
+    .bookmark-tab.active {
+      transform: translateX(6px);
+      box-shadow: -3px 4px 10px rgba(45, 38, 32, 0.18);
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f3ece0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbbba3;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #b19d80;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 lg:p-6">
+  <!-- 상단 토스트 / 메시지 박스 (alert 대체) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- 메인 컨테이너 -->
+  <div class="max-w-[1520px] mx-auto diary-shell rounded-2xl overflow-hidden">
+    <!-- 최상단 헤더 바 -->
+    <header class="bg-[#fffdf9] border-b border-[#e5dccb] px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#3b2d23] text-[#fdf7ed] font-bold text-base shadow-sm">5교</span>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="appTitleDisplay" class="text-base sm:text-lg font-bold tracking-tight text-[#2d2620]">교대근무 다이어리 플래너</h1>
+            <span id="syncStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#f2ebe0] text-[#6b5a4b] border border-[#dfd2be]">로컬 저장 중</span>
+          </div>
+          <p id="todayTomorrowSummary" class="text-xs text-[#75685c] mt-0.5">오늘·내일 근무 정보를 불러오는 중...</p>
+        </div>
+      </div>
+
+      <!-- 상단 액션 버튼들 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="btnOpenSearch" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#f6f0e4] hover:bg-[#ece2d0] text-[#2d2620] border border-[#dfd2be] transition flex items-center gap-1.5">
+          <span>🔍</span><span>검색</span>
+        </button>
+        <button id="btnUndoSnapshot" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#fffaf2] hover:bg-[#f4ebdc] text-[#7c4a27] border border-[#e3cbb0] transition flex items-center gap-1.5 disabled:opacity-40" title="직전 상태로 되돌리기">
+          <span>↩</span><span class="hidden sm:inline">되돌리기</span>
+        </button>
+        <button id="btnOpenSettings" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#3b2d23] hover:bg-[#4e3c30] text-[#fffdf9] shadow-sm transition flex items-center gap-1.5">
+          <span>⚙</span><span>설정</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2단 다이어리 본문 (좌측 캘린더 + 우측 페이지 & 책갈피) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[760px]">
+      <!-- 좌측: 월간 캘린더 & 근무 지정 영역 (7 cols) -->
+      <section class="lg:col-span-7 p-3 sm:p-5 border-b lg:border-b-0 lg:border-r border-[#e5dccb] bg-[#fbf8f3] flex flex-col justify-between gap-4">
+        <div>
+          <!-- 월 이동 & 선택 날짜 컨트롤 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <button id="btnPrevMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#fffdf9] hover:bg-[#f3ece0] border border-[#dfd2be] text-xs sm:text-sm font-medium">◀ 이전 달</button>
+              <select id="selectYear" class="px-2.5 py-1.5 rounded-xl bg-[#fffdf9] border border-[#dfd2be] text-xs sm:text-sm font-bold text-[#2d2620]"></select>
+              <span id="monthLabel" class="text-lg sm:text-xl font-bold text-[#2d2620] px-1">12월</span>
+              <button id="btnNextMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#fffdf9] hover:bg-[#f3ece0] border border-[#dfd2be] text-xs sm:text-sm font-medium">다음 달 ▶</button>
+              <button id="btnGoToday" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#efe5d4] hover:bg-[#e5d7c0] border border-[#d6c5a9] text-xs sm:text-sm font-semibold text-[#3b2d23]">오늘</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="selectedDateBadge" class="px-3 py-1.5 rounded-xl bg-[#fffdf9] border border-[#dfd2be] text-xs sm:text-sm font-bold text-[#3b2d23]">-</span>
+            </div>
+          </div>
+
+          <!-- D-Day / 다가오는 기념일 스트립 -->
+          <div id="ddayStrip" class="mb-3 flex items-center gap-2 overflow-x-auto pb-1 text-xs"></div>
+
+          <!-- 요일 헤더 -->
+          <div class="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1.5 text-center text-xs sm:text-sm font-bold">
+            <div class="py-1.5 rounded-lg bg-[#fdecec] text-[#c93b3b]">일</div>
+            <div class="py-1.5 rounded-lg bg-[#f3ece0] text-[#4a3f35]">월</div>
+            <div class="py-1.5 rounded-lg bg-[#f3ece0] text-[#4a3f35]">화</div>
+            <div class="py-1.5 rounded-lg bg-[#f3ece0] text-[#4a3f35]">수</div>
+            <div class="py-1.5 rounded-lg bg-[#f3ece0] text-[#4a3f35]">목</div>
+            <div class="py-1.5 rounded-lg bg-[#f3ece0] text-[#4a3f35]">금</div>
+            <div class="py-1.5 rounded-lg bg-[#e8f0fe] text-[#2563eb]">토</div>
+          </div>
+
+          <!-- 달력 날짜 그리드 -->
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+        </div>
+
+        <!-- 하단 근무 지정(복수선택) & 순환/휴가 옵션 -->
+        <div class="bg-[#fffdf9] border border-[#e5dccb] rounded-2xl p-3 sm:p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs sm:text-sm font-bold text-[#2d2620]">근무 지정(복수선택):</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btnApply5Cycle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f5ece0] hover:bg-[#eadbc7] text-[#6b3e1e] border border-[#dec7ab] transition">
+                ↻ 선택일 기준 5일 순환 적용
+              </button>
+              <button id="btnClearDayShifts" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#f7f4ef] hover:bg-[#ece6dc] text-[#6a5f54] border border-[#e0d7c8] transition">
+                근무 비움
+              </button>
+            </div>
+          </div>
+
+          <!-- 복수선택 근무 체크박스 (야간1일부, 야간2일부 제외) -->
+          <div id="shiftCheckboxGroup" class="flex flex-wrap gap-1.5 sm:gap-2 mb-3"></div>
+
+          <!-- 휴가 모드 & 휴가시 일상 체크리스트 포함 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#efe7d8] text-xs">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-[#3b2d23]">
+                <input id="chkVacationMode" type="checkbox" class="w-4 h-4 rounded accent-[#9a5b34]" />
+                <span>휴가 모드(업무 제외)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-[#3b2d23]">
+                <input id="chkVacationDaily" type="checkbox" class="w-4 h-4 rounded accent-[#9a5b34]" />
+                <span>휴가시 일상 체크리스트 포함</span>
+              </label>
+            </div>
+            <span id="cycleHintText" class="text-[11px] text-[#857668]">단일 근무 선택 시 5일 순환 자동셋팅 가능</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측: 다이어리 페이지 + 바인더 스파인 + 책갈피 탭 (5 cols) -->
+      <section class="lg:col-span-5 flex bg-[#fffdf9] relative">
+        <!-- 중앙 바인더 링 라인 (데스크톱 표시) -->
+        <div class="hidden sm:flex binder-spine w-4 shrink-0 flex-col justify-around py-6">
+          <span class="binder-ring" style="top: 12%;"></span>
+          <span class="binder-ring" style="top: 28%;"></span>
+          <span class="binder-ring" style="top: 44%;"></span>
+          <span class="binder-ring" style="top: 60%;"></span>
+          <span class="binder-ring" style="top: 76%;"></span>
+          <span class="binder-ring" style="top: 90%;"></span>
+        </div>
+
+        <!-- 페이지 본문 -->
+        <div class="flex-1 p-3.5 sm:p-5 flex flex-col min-w-0">
+          <!-- 우측 상단 페이지 헤더 -->
+          <div class="flex items-start justify-between gap-2 pb-3 mb-3 border-b border-[#ece3d3]">
+            <div>
+              <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-[#2d2620]">일일 계획표</h2>
+              <p id="pageSubInfo" class="text-xs text-[#75685c] mt-0.5">-</p>
+            </div>
+            <span id="pageShiftPill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#f3ece0] text-[#3b2d23] border border-[#dfd2be] shrink-0">-</span>
+          </div>
+
+          <!-- 동적 페이지 콘텐츠 영역 -->
+          <div id="pageContent" class="flex-1 overflow-y-auto pr-0.5 space-y-3"></div>
+        </div>
+
+        <!-- 우측 책갈피 탭 바 -->
+        <nav id="bookmarkNav" aria-label="다이어리 책갈피" class="w-14 sm:w-16 shrink-0 bg-[#f5efe4] border-l border-[#e5dccb] py-3 flex flex-col gap-2 items-stretch pr-1">
+          <!-- JS로 책갈피 버튼 렌더링 (복수 근무 시 '업무체크2' 자동 삽입) -->
+        </nav>
+      </section>
+    </div>
+  </div>
+
+  <!-- 통합 검색 모달 -->
+  <div id="searchModal" class="fixed inset-0 z-40 hidden bg-black/45 backdrop-blur-[1px] items-center justify-center p-3 sm:p-5">
+    <div class="bg-[#fffdf9] border border-[#dfd2be] rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-[#f7f1e6] border-b border-[#e5dccb] flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base text-[#2d2620]">🔍 통합 검색 (일정·업무체크·기타일정·메모)</h3>
+        <button data-close-modal="searchModal" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#e9dfd0] hover:bg-[#dfd2be]">✕ 닫기</button>
+      </div>
+      <div class="p-4 border-b border-[#efe7d8] flex flex-col sm:flex-row gap-2">
+        <input id="searchKeywordInput" type="text" placeholder="검색어 또는 날짜(예: 2026-12-19, 인수인계, 민서) 입력..." class="flex-1 px-3.5 py-2 rounded-xl border border-[#d8c9b2] bg-[#fffdf9] text-sm focus:outline-none focus:ring-2 focus:ring-[#9a5b34]" />
+        <button id="btnRunSearch" type="button" class="px-4 py-2 rounded-xl bg-[#3b2d23] hover:bg-[#4e3c30] text-white text-sm font-semibold">검색</button>
+      </div>
+      <div id="searchResultsList" class="p-4 overflow-y-auto space-y-2 flex-1 text-sm">
+        <p class="text-[#75685c] text-xs">키워드를 입력하고 검색을 눌러보세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 설정 / 템플릿 / 빨간날 / 클라우드·공유 모달 -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden bg-black/45 backdrop-blur-[1px] items-center justify-center p-2 sm:p-5">
+    <div class="bg-[#fffdf9] border border-[#dfd2be] rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 bg-[#f7f1e6] border-b border-[#e5dccb] flex items-center justify-between gap-2">
+        <h3 class="font-bold text-sm sm:text-base text-[#2d2620]">⚙ 플래너 환경설정 · 템플릿 · 빨간날 · 클라우드</h3>
+        <button data-close-modal="settingsModal" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#e9dfd0] hover:bg-[#dfd2be]">✕ 닫기</button>
+      </div>
+
+      <!-- 설정 탭 메뉴 -->
+      <div class="px-3 sm:px-4 pt-2.5 bg-[#fbf8f3] border-b border-[#e5dccb] flex gap-1.5 overflow-x-auto text-xs sm:text-sm font-semibold">
+        <button data-stab="general" type="button" class="stab-btn px-3 py-2 rounded-t-xl bg-[#fffdf9] border border-b-0 border-[#dfd2be] text-[#2d2620]">기본·순환설정</button>
+        <button data-stab="templates" type="button" class="stab-btn px-3 py-2 rounded-t-xl bg-[#f1e9da] text-[#6b5a4b]">기본 템플릿 편집</button>
+        <button data-stab="holidays" type="button" class="stab-btn px-3 py-2 rounded-t-xl bg-[#f1e9da] text-[#6b5a4b]">빨간날·임시휴일</button>
+        <button data-stab="cloud" type="button" class="stab-btn px-3 py-2 rounded-t-xl bg-[#f1e9da] text-[#6b5a4b]">클라우드·백업·공유</button>
+      </div>
+
+      <div id="settingsBody" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 교대근무 다이어리 플래너 (싱글파일 웹앱)
+     * - 5교대(오후, 오전, 야간1, 야간2, 휴일) 순환 + 복수 근무(더블/일부/휴일)
+     * - 복수 근무 시 '업무체크2' 책갈피 자동 생성 및 분리 관리
+     * - 알림·알람 건별 설정(알림/알람/꺼짐 + 6종 소리 프리셋 + 미리듣기)
+     * - 본문 줄 클릭 시 해당일 부분 수정(연필)/삭제(휴지통) vs 템플릿 전체 수정/초기화
+     * - 토요일 제외(일요일 기본 빨간날), 법정공휴일 + 5/1, 5/21, 11/1 및 주말 대체공휴일 자동계산
+     * - 사용자 지정 임시공휴일 등록/삭제
+     * - 통합 검색, 오늘 할 일(미완료 이월), D-Day, 날짜별 메모, 실적 대조표
+     * - 직전 상태 스냅샷 복구, Google Apps Script 동기화, 공유용 빈 템플릿 내보내기
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'shift_diary_planner_v2_state';
+    const SNAPSHOT_KEY = 'shift_diary_planner_v2_snapshot';
+
+    // 복수선택 근무 목록 (요청에 따라 '야간1일부', '야간2일부' 제외)
+    const SHIFT_OPTIONS = [
+      { id: '오전', label: '오전', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      { id: '오후', label: '오후', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
+      { id: '야간1', label: '야간1', badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+      { id: '야간2', label: '야간2', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200' },
+      { id: '오전일부', label: '오전일부', badgeClass: 'bg-teal-100 text-teal-800 border-teal-200' },
+      { id: '오후일부', label: '오후일부', badgeClass: 'bg-orange-100 text-orange-800 border-orange-200' },
+      { id: '휴일', label: '휴일', badgeClass: 'bg-rose-100 text-rose-800 border-rose-200' }
+    ];
+
+    // 5일 순환 기본 순서 (오후 -> 오전 -> 야간1 -> 야간2 -> 휴일)
+    const DEFAULT_FIVE_CYCLE = ['오후', '오전', '야간1', '야간2', '휴일'];
+
+    // 알림음 프리셋 6종
+    const SOUND_PRESETS = [
+      { id: 'chime_soft', name: '부드러운 차임 (띠링)' },
+      { id: 'bell_gentle', name: '온화한 벨 (딩동)' },
+      { id: 'pulse_alert', name: '뚜렷한 알림 (삐빅)' },
+      { id: 'siren_strong', name: '강한 알람 (비상벨)' },
+      { id: 'marimba_up', name: '경쾌한 마림바' },
+      { id: 'none', name: '무음 (소리 없음)' }
+    ];
+
+    // 초기 기본 템플릿 데이터
+    function createDefaultTemplates() {
+      return {
+        daily: {
+          공통: [
+            { time: '07:30', text: '하루 시작 브리핑 및 일정 확인', targetHours: 0.5 },
+            { time: '22:00', text: '하루 마무리 점검 및 내일 준비', targetHours: 0.5 }
+          ],
+          오전: [
+            { time: '06:30', text: '기상 및 출근 준비', targetHours: 1.0 },
+            { time: '07:15', text: '오전 근무 출근 및 인수인계', targetHours: 8.0 },
+            { time: '18:30', text: '수영 또는 가벼운 운동', targetHours: 1.0 },
+            { time: '21:00', text: '공부 / 독서', targetHours: 1.5 }
+          ],
+          오후: [
+            { time: '09:00', text: '기상 및 아침 식사', targetHours: 1.0 },
+            { time: '13:30', text: '오후 근무 출근 준비', targetHours: 1.0 },
+            { time: '14:15', text: '오후 근무 인수인계 및 투입', targetHours: 8.0 },
+            { time: '23:30', text: '퇴근 후 정리 및 취침 준비', targetHours: 1.0 }
+          ],
+          야간1: [
+            { time: '15:30', text: '기상 및 식사 준비', targetHours: 1.0 },
+            { time: '21:15', text: '야간1 근무 출근 및 교대', targetHours: 9.0 }
+          ],
+          야간2: [
+            { time: '16:00', text: '기상 및 컨디션 점검', targetHours: 1.0 },
+            { time: '21:15', text: '야간2 근무 출근 및 교대', targetHours: 9.0 }
+          ],
+          오전일부: [
+            { time: '07:15', text: '오전 일부 근무 투입', targetHours: 4.0 }
+          ],
+          오후일부: [
+            { time: '14:15', text: '오후 일부 근무 투입', targetHours: 4.0 }
+          ],
+          휴일: [
+            { time: '08:30', text: '여유로운 기상 및 휴식', targetHours: 1.0 },
+            { time: '18:00', text: '수영', targetHours: 1.0 },
+            { time: '21:00', text: '공부', targetHours: 1.5 }
+          ]
+        },
+        workCheck: {
+          오전: [
+            { time: '~ 07:15', title: '근무전 업무인수인계', note: '전일 특이사항 및 진행 현황 확인' },
+            { time: '07:20 ~ 07:25', title: '휴일근무편성표 출력', note: '해당일 편성 인원 점검' },
+            { time: '07:25 ~ 07:45', title: '공급량 문자 수신 확인', note: '수신 완료 및 수치 이상 유무 체크' },
+            { time: '07:45 ~ 08:00', title: '소방종합상황일보', note: '미확인 항목 재확인' },
+            { time: '08:00 ~ 08:10', title: '야간상황처리보고서 분배', note: '관련 부서 전달' },
+            { time: '08:30 ~ 09:00', title: '오전업무 세팅', note: '업무일지 입력 및 일일 점검 준비' },
+            { time: '10:30 ~ 11:00', title: '무전교신', note: '교신 완료 후 보고' }
+          ],
+          오후: [
+            { time: '~ 14:15', title: '오후 근무 인수인계', note: '오전 주요 조치사항 및 계통 상태 확인' },
+            { time: '15:00 ~ 15:30', title: '중간 설비·현황 점검', note: '부하 및 경보 이력 확인' },
+            { time: '18:00 ~ 18:30', title: '저녁 교대 및 현황 보고', note: '잔여 작업 공유' },
+            { time: '21:30 ~ 22:00', title: '야간 인계 준비', note: '일지 정리 및 인수인계 사항 작성' }
+          ],
+          야간1: [
+            { time: '~ 21:15', title: '야간1 근무 인수인계', note: '야간 운전 계획 및 주의사항 확인' },
+            { time: '23:00 ~ 23:30', title: '심야 현황 점검', note: '수치 및 설비 상태 체크' },
+            { time: '03:00 ~ 03:30', title: '새벽 순찰·모니터링', note: '이상 징후 확인' }
+          ],
+          야간2: [
+            { time: '~ 21:15', title: '야간2 근무 인수인계', note: '전일 야간1 이어받기 및 당일 계획 확인' },
+            { time: '01:00 ~ 01:30', title: '심야 중간 점검', note: '경보·계통 기록 확인' },
+            { time: '05:30 ~ 06:00', title: '오전 근무 인계 준비', note: '야간상황처리보고서 및 일지 정리' }
+          ],
+          오전일부: [
+            { time: '07:15 ~ 11:15', title: '오전 일부 지원/근무 수행', note: '지정 구간 업무 처리' }
+          ],
+          오후일부: [
+            { time: '14:15 ~ 18:15', title: '오후 일부 지원/근무 수행', note: '지정 구간 업무 처리' }
+          ],
+          휴일: [
+            { time: '일상', title: '휴식 및 재충전', note: '피로 회복 및 가족/개인 시간' }
+          ]
+        },
+        alarms: [
+          { id: 'al_1', time: '06:30', label: '기상', kind: 'alarm', sound: 'siren_strong', enabled: true },
+          { id: 'al_2', time: '07:00', label: '출근 준비', kind: 'notify', sound: 'chime_soft', enabled: true },
+          { id: 'al_3', time: '15:30', label: '식사 및 준비', kind: 'notify', sound: 'bell_gentle', enabled: true },
+          { id: 'al_4', time: '18:00', label: '수영', kind: 'notify', sound: 'marimba_up', enabled: true },
+          { id: 'al_5', time: '21:00', label: '공부', kind: 'notify', sound: 'chime_soft', enabled: true },
+          { id: 'al_6', time: '23:30', label: '취침', kind: 'alarm', sound: 'bell_gentle', enabled: true }
+        ]
+      };
+    }
+
+    // 초기 전체 상태 생성
+    function createInitialState() {
+      const todayStr = formatDateKey(new Date());
+      return {
+        appName: '교대근무 다이어리 플래너',
+        cycleOrder: [...DEFAULT_FIVE_CYCLE],
+        // 날짜별 근무 지정: { '2026-12-15': { shifts: ['오전'], vacationMode: false, includeDailyOnVacation: true } }
+        dayShifts: {},
+        // 날짜별 오버라이드(일일계획/업무체크1/업무체크2/알람/기타일정/할일/메모)
+        // { [dateKey]: { daily: [...], work1: [...], work2: [...], alarms: [...], extraEvents: [...], todos: [...], memo: '' } }
+        dayData: {
+          [todayStr]: {
+            extraEvents: [
+              { id: 'ev_sample_1', title: '가족 생일 / 기념일 체크', time: '19:00', note: '케이크 및 선물 준비' }
+            ],
+            todos: [
+              { id: 'td_sample_1', text: '월간 근무표 최종 확인', done: false }
+            ],
+            memo: '오늘도 안전하고 활기찬 하루!'
+          }
+        },
+        // 반복 기념일 / D-Day 목록: { id, title, date (MM-DD 또는 YYYY-MM-DD), repeatYearly: true }
+        anniversaries: [
+          { id: 'ann_501', title: '근로자의 날', date: '05-01', repeatYearly: true, isHolidayRule: true },
+          { id: 'ann_521', title: '회사 창립기념일', date: '05-21', repeatYearly: true, isHolidayRule: true },
+          { id: 'ann_1101', title: '노조 창립기념일', date: '11-01', repeatYearly: true, isHolidayRule: true }
+        ],
+        // 사용자 지정 임시공휴일: { '2026-12-24': '회사 임시휴무' }
+        customHolidays: {},
+        // 기본 템플릿
+        templates: createDefaultTemplates(),
+        // Google Apps Script 동기화 설정
+        sync: {
+          webAppUrl: '',
+          lastSyncedAt: ''
+        }
+      };
+    }
+
+    // 전역 UI 상태
+    let state = loadState();
+    let selectedDateKey = formatDateKey(new Date());
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth(); // 0~11
+    let activeBookmark = 'daily'; // 'daily' | 'work1' | 'work2' | 'alarms' | 'extra' | 'summary'
+    let activeSettingsTab = 'general';
+
+    // =========================================================================
+    // 날짜 및 대한민국 공휴일 / 대체공휴일 / 5/21·11/1 규칙 계산
+    // =========================================================================
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function addDaysKey(key, deltaDays) {
+      const dt = parseDateKey(key);
+      dt.setDate(dt.getDate() + deltaDays);
+      return formatDateKey(dt);
+    }
+
+    function formatKoreanDateLabel(key) {
+      const dt = parseDateKey(key);
+      const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${key} (${weekNames[dt.getDay()]})`;
+    }
+
+    /**
+     * 연도별 빨간날(일요일 제외 공휴일/대체공휴일/5-1/5-21/11-1/임시공휴일) 맵 반환
+     * 규칙:
+     * - 토요일은 기본 빨간날에서 제외 (파란색 일반 토요일)
+     * - 일요일은 기본 빨간날
+     * - 법정공휴일 + 근로자의 날(5/1) + 회사 창립기념일(5/21) + 노조 창립기념일(11/1)
+     * - 5/21이나 11/1이 토요일 또는 일요일이면 다음 평일을 대체공휴일로 자동 지정
+     * - 사용자 지정 임시공휴일(state.customHolidays) 반영
+     */
+    function getRedDaysForYear(year) {
+      const redMap = {}; // { 'YYYY-MM-DD': ['사유1', ...] }
+      const addReason = (dateKey, reason) => {
+        if (!dateKey.startsWith(`${year}-`)) return;
+        if (!redMap[dateKey]) redMap[dateKey] = [];
+        if (!redMap[dateKey].includes(reason)) redMap[dateKey].push(reason);
+      };
+
+      // 고정 양력 공휴일 & 요청 기념일 (5/1, 5/21, 11/1)
+      const fixedSolar = [
+        { md: '01-01', name: '신정', substituteOnWeekend: false },
+        { md: '03-01', name: '삼일절', substituteOnWeekend: true },
+        { md: '05-01', name: '근로자의 날', substituteOnWeekend: false },
+        { md: '05-05', name: '어린이날', substituteOnWeekend: true },
+        { md: '05-21', name: '회사 창립기념일', substituteOnWeekend: true },
+        { md: '06-06', name: '현충일', substituteOnWeekend: false },
+        { md: '08-15', name: '광복절', substituteOnWeekend: true },
+        { md: '10-03', name: '개천절', substituteOnWeekend: true },
+        { md: '10-09', name: '한글날', substituteOnWeekend: true },
+        { md: '11-01', name: '노조 창립기념일', substituteOnWeekend: true },
+        { md: '12-25', name: '성탄절', substituteOnWeekend: false }
+      ];
+
+      // 주요 연도별 음력 공휴일(설날·부처님오신날·추석) 참고 데이터
+      const lunarByYear = {
+        2025: [
+          { key: '2025-01-28', name: '설날 연휴' },
+          { key: '2025-01-29', name: '설날' },
+          { key: '2025-01-30', name: '설날 연휴' },
+          { key: '2025-05-05', name: '부처님오신날' },
+          { key: '2025-10-05', name: '추석 연휴' },
+          { key: '2025-10-06', name: '추석' },
+          { key: '2025-10-07', name: '추석 연휴' }
+        ],
+        2026: [
+          { key: '2026-02-16', name: '설날 연휴' },
+          { key: '2026-02-17', name: '설날' },
+          { key: '2026-02-18', name: '설날 연휴' },
+          { key: '2026-05-24', name: '부처님오신날' },
+          { key: '2026-09-24', name: '추석 연휴' },
+          { key: '2026-09-25', name: '추석' },
+          { key: '2026-09-26', name: '추석 연휴' }
+        ],
+        2027: [
+          { key: '2027-02-06', name: '설날 연휴' },
+          { key: '2027-02-07', name: '설날' },
+          { key: '2027-02-08', name: '설날 연휴' },
+          { key: '2027-05-13', name: '부처님오신날' },
+          { key: '2027-10-14', name: '추석 연휴' },
+          { key: '2027-10-15', name: '추석' },
+          { key: '2027-10-16', name: '추석 연휴' }
+        ]
+      };
+
+      const isAlreadyRed = (k) => Boolean(redMap[k] && redMap[k].length > 0);
+      const nextWeekdayNotRed = (startKey) => {
+        let cur = addDaysKey(startKey, 1);
+        for (let i = 0; i < 14; i++) {
+          const dow = parseDateKey(cur).getDay();
+          if (dow !== 0 && dow !== 6 && !isAlreadyRed(cur)) {
+            return cur;
+          }
+          cur = addDaysKey(cur, 1);
+        }
+        return cur;
+      };
+
+      fixedSolar.forEach((item) => {
+        const key = `${year}-${item.md}`;
+        addReason(key, item.name);
+        const dow = parseDateKey(key).getDay();
+        // 5/21, 11/1 및 대상 공휴일이 토(6) 또는 일(0)에 겹치면 다음 평일 대체공휴일
+        if (item.substituteOnWeekend && (dow === 0 || dow === 6)) {
+          const subKey = nextWeekdayNotRed(key);
+          addReason(subKey, `${item.name} 대체공휴일`);
+        }
+      });
+
+      (lunarByYear[year] || []).forEach((item) => {
+        addReason(item.key, item.name);
+        const dow = parseDateKey(item.key).getDay();
+        if (item.name === '설날' || item.name === '추석' || item.name === '부처님오신날') {
+          if (dow === 0 || dow === 6) {
+            addReason(nextWeekdayNotRed(item.key), `${item.name} 대체공휴일`);
+          }
+        }
+      });
+
+      // 사용자 지정 임시공휴일 반영
+      Object.entries(state.customHolidays || {}).forEach(([dateKey, title]) => {
+        if (dateKey.startsWith(`${year}-`)) {
+          addReason(dateKey, title || '임시공휴일');
+        }
+      });
+
+      return redMap;
+    }
+
+    function isRedHoliday(dateKey, redMapCache = {}) {
+      const dt = parseDateKey(dateKey);
+      const y = dt.getFullYear();
+      if (!redMapCache[y]) redMapCache[y] = getRedDaysForYear(y);
+      const reasons = redMapCache[y][dateKey] || [];
+      // 일요일(0)은 기본 빨간날, 토요일(6)은 기본 빨간날 아님
+      const isSunday = dt.getDay() === 0;
+      return {
+        isRed: isSunday || reasons.length > 0,
+        isSunday,
+        isSaturday: dt.getDay() === 6,
+        reasons
+      };
+    }
+
+    // =========================================================================
+    // 상태 저장 / 불러오기 / 스냅샷 되돌리기 / 클라우드 동기화
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const def = createInitialState();
+        return {
+          ...def,
+          ...parsed,
+          cycleOrder: Array.isArray(parsed.cycleOrder) && parsed.cycleOrder.length ? parsed.cycleOrder : def.cycleOrder,
+          dayShifts: parsed.dayShifts || {},
+          dayData: parsed.dayData || {},
+          anniversaries: Array.isArray(parsed.anniversaries) ? parsed.anniversaries : def.anniversaries,
+          customHolidays: parsed.customHolidays || {},
+          templates: {
+            daily: { ...def.templates.daily, ...(parsed.templates?.daily || {}) },
+            workCheck: { ...def.templates.workCheck, ...(parsed.templates?.workCheck || {}) },
+            alarms: Array.isArray(parsed.templates?.alarms) ? parsed.templates.alarms : def.templates.alarms
+          },
+          sync: { ...def.sync, ...(parsed.sync || {}) }
+        };
+      } catch (err) {
+        console.error('상태 로드 오류:', err);
+        return createInitialState();
+      }
+    }
+
+    function saveSnapshot() {
+      try {
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(state));
+        updateUndoButtonState();
+      } catch (e) {
+        console.warn('스냅샷 저장 실패:', e);
+      }
+    }
+
+    function undoLastSnapshot() {
+      try {
+        const snapRaw = localStorage.getItem(SNAPSHOT_KEY);
+        if (!snapRaw) {
+          showToast('되돌릴 직전 스냅샷이 없습니다.', 'warn');
+          return;
+        }
+        state = JSON.parse(snapRaw);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.removeItem(SNAPSHOT_KEY);
+        updateUndoButtonState();
+        renderAll();
+        showToast('직전 상태로 되돌렸습니다!', 'success');
+      } catch (e) {
+        showToast('되돌리기 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    function updateUndoButtonState() {
+      const btn = document.getElementById('btnUndoSnapshot');
+      if (btn) btn.disabled = !localStorage.getItem(SNAPSHOT_KEY);
+    }
+
+    function persistState(options = { syncCloud: false, recordSnapshot: false }) {
+      if (options.recordSnapshot) saveSnapshot();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSyncBadge('로컬 저장됨');
+        if (options.syncCloud && state.sync?.webAppUrl) {
+          pushToCloud();
+        }
+      } catch (err) {
+        console.error('저장 실패:', err);
+        showToast('브라우저 저장소 용량이나 권한을 확인해 주세요.', 'error');
+      }
+    }
+
+    function updateSyncBadge(text, isError = false) {
+      const el = document.getElementById('syncStatusBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError
+        ? 'text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200'
+        : 'text-[11px] px-2 py-0.5 rounded-full bg-[#f2ebe0] text-[#6b5a4b] border border-[#dfd2be]';
+    }
+
+    async function pushToCloud() {
+      const url = (state.sync?.webAppUrl || '').trim();
+      if (!url) return;
+      try {
+        updateSyncBadge('클라우드 업로드 중...');
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(state)
+        });
+        state.sync.lastSyncedAt = new Date().toLocaleString('ko-KR');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSyncBadge(`동기화 완료 (${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})`);
+      } catch (err) {
+        console.error('클라우드 업로드 오류:', err);
+        updateSyncBadge('동기화 실패(로컬 유지)', true);
+      }
+    }
+
+    async function pullFromCloud() {
+      const url = (state.sync?.webAppUrl || '').trim();
+      if (!url) {
+        showToast('먼저 Google Apps Script 웹 앱 URL을 입력하세요.', 'warn');
+        return;
+      }
+      try {
+        saveSnapshot();
+        updateSyncBadge('클라우드 불러오는 중...');
+        const res = await fetch(url);
+        const remote = await res.json();
+        if (remote && typeof remote === 'object' && (remote.dayShifts || remote.templates)) {
+          state = {
+            ...createInitialState(),
+            ...remote,
+            sync: { ...remote.sync, webAppUrl: url, lastSyncedAt: new Date().toLocaleString('ko-KR') }
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          updateSyncBadge('클라우드 불러오기 완료');
+          showToast('클라우드에서 데이터를 불러왔습니다!', 'success');
+        } else {
+          showToast('클라우드에 저장된 플래너 데이터가 비어 있습니다.', 'warn');
+          updateSyncBadge('데이터 없음');
+        }
+      } catch (err) {
+        console.error('클라우드 불러오기 오류:', err);
+        updateSyncBadge('불러오기 실패', true);
+        showToast('웹 앱 URL 권한 또는 네트워크를 확인해 주세요.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 알림음 Web Audio 프리셋 재생기 (외부 음원 URL 불필요)
+    // =========================================================================
+    function playSoundPreset(presetId) {
+      if (presetId === 'none') {
+        showToast('무음으로 설정된 항목입니다.', 'info');
+        return;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const playTone = (freq, startOffset, duration, type = 'sine', gainVal = 0.16) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (presetId === 'chime_soft') {
+          playTone(659.25, 0, 0.25, 'sine', 0.14);
+          playTone(880, 0.16, 0.35, 'sine', 0.14);
+        } else if (presetId === 'bell_gentle') {
+          playTone(783.99, 0, 0.22, 'triangle', 0.16);
+          playTone(1046.5, 0.15, 0.4, 'triangle', 0.15);
+        } else if (presetId === 'pulse_alert') {
+          playTone(920, 0, 0.14, 'square', 0.08);
+          playTone(920, 0.2, 0.14, 'square', 0.08);
+        } else if (presetId === 'siren_strong') {
+          for (let i = 0; i < 3; i++) {
+            playTone(880, i * 0.24, 0.11, 'sawtooth', 0.11);
+            playTone(1174.66, i * 0.24 + 0.11, 0.11, 'sawtooth', 0.11);
+          }
+        } else if (presetId === 'marimba_up') {
+          playTone(523.25, 0, 0.15, 'triangle', 0.16);
+          playTone(659.25, 0.12, 0.15, 'triangle', 0.16);
+          playTone(783.99, 0.24, 0.15, 'triangle', 0.16);
+          playTone(1046.5, 0.36, 0.3, 'triangle', 0.16);
+        }
+      } catch (e) {
+        console.warn('오디오 재생 제한:', e);
+      }
+    }
+
+    // =========================================================================
+    // 근무 및 당일 데이터 헬퍼
+    // =========================================================================
+    function getDayShiftInfo(dateKey) {
+      const entry = state.dayShifts[dateKey];
+      if (!entry) {
+        return { shifts: [], vacationMode: false, includeDailyOnVacation: true };
+      }
+      return {
+        shifts: Array.isArray(entry.shifts) ? [...entry.shifts] : [],
+        vacationMode: Boolean(entry.vacationMode),
+        includeDailyOnVacation: entry.includeDailyOnVacation !== false
+      };
+    }
+
+    function ensureDayData(dateKey) {
+      if (!state.dayData[dateKey]) {
+        state.dayData[dateKey] = {};
+      }
+      return state.dayData[dateKey];
+    }
+
+    /**
+     * 해당 날짜의 일일계획표 목록 (날짜별 커스텀이 있으면 사용, 없으면 근무/공통 템플릿 조합)
+     */
+    function getDailyItemsForDate(dateKey) {
+      const dd = state.dayData[dateKey];
+      if (dd && Array.isArray(dd.daily)) {
+        return dd.daily.map((item, idx) => ({ ...item, _idx: idx, _isCustom: true }));
+      }
+      const info = getDayShiftInfo(dateKey);
+      const list = [];
+
+      if (info.vacationMode) {
+        if (info.includeDailyOnVacation) {
+          (state.templates.daily['공통'] || []).forEach((it) => list.push({ ...it, done: false, _isCustom: false }));
+          (state.templates.daily['휴일'] || []).forEach((it) => list.push({ ...it, done: false, _isCustom: false }));
+        }
+        return list;
+      }
+
+      (state.templates.daily['공통'] || []).forEach((it) => list.push({ ...it, done: false, _isCustom: false }));
+      info.shifts.forEach((sh) => {
+        (state.templates.daily[sh] || []).forEach((it) => {
+          list.push({ ...it, shiftTag: sh, done: false, _isCustom: false });
+        });
+      });
+      return list.map((it, idx) => ({ ...it, _idx: idx }));
+    }
+
+    /**
+     * 업무체크리스트 1 (첫 번째 근무) 및 2 (복수 근무 시 두 번째 근무)
+     */
+    function getWorkItemsForSlot(dateKey, slotIndex = 0) {
+      const info = getDayShiftInfo(dateKey);
+      if (info.vacationMode) return [];
+      const dd = state.dayData[dateKey];
+      const fieldKey = slotIndex === 0 ? 'work1' : 'work2';
+
+      if (dd && Array.isArray(dd[fieldKey])) {
+        return dd[fieldKey].map((it, idx) => ({ ...it, _idx: idx, _isCustom: true }));
+      }
+
+      const targetShift = info.shifts[slotIndex];
+      if (!targetShift || targetShift === '휴일') return [];
+      const baseList = state.templates.workCheck[targetShift] || [];
+      return baseList.map((it, idx) => ({
+        ...it,
+        shiftName: targetShift,
+        done: false,
+        _idx: idx,
+        _isCustom: false
+      }));
+    }
+
+    /**
+     * 해당 날짜의 알림·알람 목록
+     */
+    function getAlarmsForDate(dateKey) {
+      const dd = state.dayData[dateKey];
+      if (dd && Array.isArray(dd.alarms)) {
+        return dd.alarms;
+      }
+      return (state.templates.alarms || []).map((a) => ({ ...a }));
+    }
+
+    // =========================================================================
+    // 렌더링: 헤더 요약, 달력, 근무 지정, 책갈피, 우측 페이지
+    // =========================================================================
+    function renderAll() {
+      document.getElementById('appTitleDisplay').textContent = state.appName || '교대근무 다이어리 플래너';
+      renderTodayTomorrowSummary();
+      renderYearSelect();
+      renderCalendar();
+      renderDdayStrip();
+      renderShiftControls();
+      renderBookmarksAndPage();
+      updateUndoButtonState();
+    }
+
+    function renderTodayTomorrowSummary() {
+      const todayK = formatDateKey(new Date());
+      const tomorrowK = addDaysKey(todayK, 1);
+      const tInfo = getDayShiftInfo(todayK);
+      const tmInfo = getDayShiftInfo(tomorrowK);
+
+      const fmtShifts = (info) => {
+        if (info.vacationMode) return '휴가';
+        return info.shifts.length ? info.shifts.join('+') : '미지정';
+      };
+
+      document.getElementById('todayTomorrowSummary').textContent =
+        `오늘(${todayK.slice(5)}): ${fmtShifts(tInfo)} · 내일(${tomorrowK.slice(5)}): ${fmtShifts(tmInfo)} · 선택일: ${formatKoreanDateLabel(selectedDateKey)}`;
+    }
+
+    function renderYearSelect() {
+      const sel = document.getElementById('selectYear');
+      const currentYears = [2025, 2026, 2027, 2028];
+      if (!currentYears.includes(viewYear)) currentYears.push(viewYear);
+      currentYears.sort((a, b) => a - b);
+      sel.innerHTML = currentYears
+        .map((y) => `<option value="${y}" ${y === viewYear ? 'selected' : ''}>${y}년</option>`)
+        .join('');
+      document.getElementById('monthLabel').textContent = `${viewMonth + 1}월`;
+      document.getElementById('selectedDateBadge').textContent = formatKoreanDateLabel(selectedDateKey);
+    }
+
+    function renderDdayStrip() {
+      const strip = document.getElementById('ddayStrip');
+      const baseDt = parseDateKey(selectedDateKey);
+      const items = [];
+
+      (state.anniversaries || []).forEach((ann) => {
+        if (!ann.title || !ann.date) return;
+        let targetDate;
+        if (ann.repeatYearly && ann.date.length === 5) {
+          // MM-DD 형식
+          targetDate = new Date(baseDt.getFullYear(), Number(ann.date.slice(0, 2)) - 1, Number(ann.date.slice(3, 5)));
+          if (targetDate < baseDt) {
+            targetDate = new Date(baseDt.getFullYear() + 1, Number(ann.date.slice(0, 2)) - 1, Number(ann.date.slice(3, 5)));
+          }
+        } else {
+          targetDate = parseDateKey(ann.date);
+        }
+        const diffDays = Math.round((targetDate - baseDt) / (1000 * 60 * 60 * 24));
+        if (diffDays >= 0 && diffDays <= 45) {
+          items.push({ title: ann.title, diff: diffDays, dateStr: formatDateKey(targetDate) });
+        }
+      });
+
+      items.sort((a, b) => a.diff - b.diff);
+      if (!items.length) {
+        strip.innerHTML = `<span class="text-[#8a7a6b]">45일 이내 예정된 기념일·D-Day가 없습니다. (설정에서 추가 가능)</span>`;
+        return;
+      }
+
+      strip.innerHTML = items
+        .slice(0, 5)
+        .map((it) => {
+          const dLabel = it.diff === 0 ? 'D-Day' : `D-${it.diff}`;
+          return `<span class="px-2.5 py-1 rounded-full bg-[#fffdf9] border border-[#dfd2be] text-[#3b2d23] font-medium shrink-0">
+            ★ ${escapeHtml(it.title)} <strong class="text-[#9a5b34]">(${dLabel})</strong>
+          </span>`;
+        })
+        .join('');
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const lastDay = new Date(viewYear, viewMonth + 1, 0);
+      const startDow = firstDay.getDay(); // 0(일) ~ 6(토)
+      const totalDays = lastDay.getDate();
+      const todayKey = formatDateKey(new Date());
+      const redCache = {};
+
+      let html = '';
+
+      // 앞쪽 빈칸
+      for (let i = 0; i < startDow; i++) {
+        html += `<div class="min-h-[82px] sm:min-h-[98px] rounded-xl bg-[#f5efe4]/60 border border-dashed border-[#e5dccb]"></div>`;
+      }
+
+      // 날짜 셀
+      for (let day = 1; day <= totalDays; day++) {
+        const dt = new Date(viewYear, viewMonth, day);
+        const key = formatDateKey(dt);
+        const isSelected = key === selectedDateKey;
+        const isToday = key === todayKey;
+        const holidayInfo = isRedHoliday(key, redCache);
+        const shiftInfo = getDayShiftInfo(key);
+        const dd = state.dayData[key] || {};
+
+        // 날짜 숫자 색상: 빨간날(일요일 포함) -> 빨강, 토요일(빨간날 아닐 때) -> 파랑, 그 외 -> 기본
+        let dayNumColor = 'text-[#2d2620]';
+        if (holidayInfo.isRed) {
+          dayNumColor = 'text-[#c93b3b]';
+        } else if (holidayInfo.isSaturday) {
+          dayNumColor = 'text-[#2563eb]';
+        }
+
+        // 근무 뱃지 표시
+        let shiftBadge = '';
+        if (shiftInfo.vacationMode) {
+          shiftBadge = `<span class="text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 font-bold">휴가</span>`;
+        } else if (shiftInfo.shifts.length > 0) {
+          const text = shiftInfo.shifts.length > 1
+            ? `${shiftInfo.shifts[0]}+${shiftInfo.shifts.slice(1).join('+')}`
+            : shiftInfo.shifts[0];
+          shiftBadge = `<span class="text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md bg-[#efe4d2] text-[#4b3624] font-bold truncate max-w-[78px]" title="${escapeHtml(shiftInfo.shifts.join(' + '))}">${escapeHtml(text)}</span>`;
+        }
+
+        // 체크 진행률 요약
+        const dailyItems = getDailyItemsForDate(key);
+        const doneCount = dailyItems.filter((x) => x.done).length;
+        const progressText = dailyItems.length > 0 ? `일일 ${doneCount}/${dailyItems.length}` : '';
+
+        // 빨간날 사유 / 기념일 / 메모 표시
+        const redTitle = holidayInfo.reasons.length ? holidayInfo.reasons[0] : '';
+        const memoDot = dd.memo ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-[#9a5b34]" title="메모 있음"></span>` : '';
+
+        html += `
+          <button
+            type="button"
+            data-date-key="${key}"
+            class="cal-day-btn text-left min-h-[82px] sm:min-h-[98px] p-1.5 sm:p-2 rounded-xl border transition flex flex-col justify-between ${
+              isSelected
+                ? 'bg-[#fff6e5] border-2 border-[#9a5b34] shadow-sm'
+                : holidayInfo.isRed
+                ? 'bg-[#fff7f7] border-[#f0d2d2] hover:border-[#d89c9c]'
+                : 'bg-[#fffdf9] border-[#e5dccb] hover:bg-[#faf4e8]'
+            }"
+          >
+            <div class="flex items-start justify-between gap-1 w-full">
+              <div class="flex items-center gap-1">
+                <span class="text-xs sm:text-sm font-bold ${dayNumColor} ${isToday ? 'underline decoration-2 underline-offset-4' : ''}">${day}</span>
+                ${isToday ? '<span class="text-[9px] px-1 rounded bg-[#3b2d23] text-white font-semibold">오늘</span>' : ''}
+              </div>
+              ${shiftBadge}
+            </div>
+
+            <div class="space-y-0.5 w-full mt-1">
+              ${
+                redTitle
+                  ? `<div class="text-[10px] leading-tight text-[#c93b3b] font-semibold truncate" title="${escapeHtml(holidayInfo.reasons.join(', '))}">★ ${escapeHtml(redTitle)}</div>`
+                  : ''
+              }
+              <div class="flex items-center justify-between text-[10px] text-[#7c6d5e]">
+                <span class="truncate">${progressText}</span>
+                ${memoDot}
+              </div>
+            </div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+
+      grid.querySelectorAll('.cal-day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedDateKey = btn.getAttribute('data-date-key');
+          const dt = parseDateKey(selectedDateKey);
+          viewYear = dt.getFullYear();
+          viewMonth = dt.getMonth();
+          renderAll();
+        });
+      });
+    }
+
+    function renderShiftControls() {
+      const info = getDayShiftInfo(selectedDateKey);
+      const group = document.getElementById('shiftCheckboxGroup');
+
+      group.innerHTML = SHIFT_OPTIONS.map((opt) => {
+        const checked = info.shifts.includes(opt.id);
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer select-none text-xs sm:text-sm font-semibold transition ${
+            checked
+              ? 'bg-[#3b2d23] text-[#fffdf9] border-[#3b2d23] shadow-xs'
+              : 'bg-[#fbf8f3] text-[#3b2d23] border-[#dfd2be] hover:bg-[#f2e9da]'
+          }">
+            <input type="checkbox" class="shift-chk sr-only" value="${opt.id}" ${checked ? 'checked' : ''} />
+            <span>${opt.label}</span>
+          </label>
+        `;
+      }).join('');
+
+      group.querySelectorAll('.shift-chk').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          persistState({ recordSnapshot: true });
+          const current = getDayShiftInfo(selectedDateKey);
+          const nextShifts = Array.from(group.querySelectorAll('.shift-chk:checked')).map((el) => el.value);
+          state.dayShifts[selectedDateKey] = {
+            ...current,
+            shifts: nextShifts,
+            vacationMode: false
+          };
+          // 기본 템플릿 기반으로 해당일 일일/업무1/업무2 재생성
+          resetDaySchedulesFromTemplate(selectedDateKey, nextShifts, false, current.includeDailyOnVacation);
+          persistState({ syncCloud: true });
+          renderAll();
+        });
+      });
+
+      const chkVac = document.getElementById('chkVacationMode');
+      const chkVacDaily = document.getElementById('chkVacationDaily');
+      chkVac.checked = info.vacationMode;
+      chkVacDaily.checked = info.includeDailyOnVacation;
+
+      chkVac.onchange = () => {
+        persistState({ recordSnapshot: true });
+        const cur = getDayShiftInfo(selectedDateKey);
+        const nextVac = chkVac.checked;
+        state.dayShifts[selectedDateKey] = {
+          ...cur,
+          vacationMode: nextVac,
+          shifts: nextVac ? [] : cur.shifts
+        };
+        resetDaySchedulesFromTemplate(selectedDateKey, state.dayShifts[selectedDateKey].shifts, nextVac, cur.includeDailyOnVacation);
+        persistState({ syncCloud: true });
+        renderAll();
+      };
+
+      chkVacDaily.onchange = () => {
+        persistState({ recordSnapshot: true });
+        const cur = getDayShiftInfo(selectedDateKey);
+        state.dayShifts[selectedDateKey] = {
+          ...cur,
+          includeDailyOnVacation: chkVacDaily.checked
+        };
+        resetDaySchedulesFromTemplate(selectedDateKey, cur.shifts, cur.vacationMode, chkVacDaily.checked);
+        persistState({ syncCloud: true });
+        renderAll();
+      };
+    }
+
+    function resetDaySchedulesFromTemplate(dateKey, shifts, vacationMode, includeDailyOnVacation) {
+      const dd = ensureDayData(dateKey);
+      const dailyList = [];
+      if (vacationMode) {
+        if (includeDailyOnVacation) {
+          (state.templates.daily['공통'] || []).forEach((it) => dailyList.push({ ...it, done: false }));
+          (state.templates.daily['휴일'] || []).forEach((it) => dailyList.push({ ...it, done: false }));
+        }
+      } else {
+        (state.templates.daily['공통'] || []).forEach((it) => dailyList.push({ ...it, done: false }));
+        shifts.forEach((sh) => {
+          (state.templates.daily[sh] || []).forEach((it) => dailyList.push({ ...it, shiftTag: sh, done: false }));
+        });
+      }
+      dd.daily = dailyList;
+
+      if (vacationMode || !shifts.length || shifts[0] === '휴일') {
+        dd.work1 = [];
+      } else {
+        dd.work1 = (state.templates.workCheck[shifts[0]] || []).map((it) => ({
+          ...it,
+          shiftName: shifts[0],
+          done: false
+        }));
+      }
+
+      if (!vacationMode && shifts.length >= 2 && shifts[1] !== '휴일') {
+        dd.work2 = (state.templates.workCheck[shifts[1]] || []).map((it) => ({
+          ...it,
+          shiftName: shifts[1],
+          done: false
+        }));
+      } else {
+        dd.work2 = [];
+      }
+    }
+
+    /**
+     * 선택일 기준 5일 순환 자동셋팅 (오후 -> 오전 -> 야간1 -> 야간2 -> 휴일)
+     */
+    function applyFiveCycleFromSelectedDate() {
+      const info = getDayShiftInfo(selectedDateKey);
+      const cycle = state.cycleOrder && state.cycleOrder.length ? state.cycleOrder : DEFAULT_FIVE_CYCLE;
+      let startIdx = 0;
+      if (info.shifts.length === 1 && cycle.includes(info.shifts[0])) {
+        startIdx = cycle.indexOf(info.shifts[0]);
+      }
+
+      persistState({ recordSnapshot: true });
+      for (let i = 0; i < 5; i++) {
+        const targetKey = addDaysKey(selectedDateKey, i);
+        const shiftName = cycle[(startIdx + i) % cycle.length];
+        const prev = getDayShiftInfo(targetKey);
+        state.dayShifts[targetKey] = {
+          ...prev,
+          shifts: [shiftName],
+          vacationMode: false
+        };
+        resetDaySchedulesFromTemplate(targetKey, [shiftName], false, prev.includeDailyOnVacation);
+      }
+      persistState({ syncCloud: true });
+      renderAll();
+      showToast(`${selectedDateKey}부터 5일간 (${cycle.join('→')}) 순환 적용 완료!`, 'success');
+    }
+
+    // =========================================================================
+    // 책갈피 탭 & 우측 페이지 렌더링
+    // =========================================================================
+    function renderBookmarksAndPage() {
+      const shiftInfo = getDayShiftInfo(selectedDateKey);
+      const hasMultiShift = !shiftInfo.vacationMode && shiftInfo.shifts.length >= 2;
+
+      // 복수 근무(2개 이상) 선택 시 '업무 체크' 바로 아래에 '업무체크2' 책갈피 자동 생성
+      const tabs = [
+        { id: 'daily', label: '일일\n계획표', color: 'bg-[#b56b3b] text-white' },
+        { id: 'work1', label: '업무\n체크', color: 'bg-[#4f6d52] text-white' }
+      ];
+      if (hasMultiShift) {
+        tabs.push({ id: 'work2', label: '업무\n체크2', color: 'bg-[#2f6f7e] text-white' });
+      } else if (activeBookmark === 'work2') {
+        activeBookmark = 'work1';
+      }
+      tabs.push(
+        { id: 'alarms', label: '알림\n알람', color: 'bg-[#9a5b34] text-white' },
+        { id: 'extra', label: '기타\n일정', color: 'bg-[#6b537c] text-white' },
+        { id: 'summary', label: '실적\n대조표', color: 'bg-[#4a5d73] text-white' }
+      );
+
+      const nav = document.getElementById('bookmarkNav');
+      nav.innerHTML = tabs
+        .map((t) => {
+          const active = activeBookmark === t.id;
+          return `
+            <button
+              type="button"
+              data-tab="${t.id}"
+              class="bookmark-tab ${active ? 'active ' + t.color : 'bg-[#eae0cf] text-[#4a3d31]'} py-2.5 px-1 rounded-r-xl text-[11px] sm:text-xs font-bold leading-tight text-center whitespace-pre-line border border-l-0 border-[#d6c5ab]"
+            >${t.label}</button>
+          `;
+        })
+        .join('');
+
+      nav.querySelectorAll('.bookmark-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeBookmark = btn.getAttribute('data-tab');
+          renderBookmarksAndPage();
+        });
+      });
+
+      const shiftText = shiftInfo.vacationMode
+        ? '휴가 모드'
+        : shiftInfo.shifts.length
+        ? shiftInfo.shifts.join(' + ')
+        : '근무 미지정';
+      document.getElementById('pageShiftPill').textContent = shiftText;
+
+      const pageContent = document.getElementById('pageContent');
+      if (activeBookmark === 'daily') {
+        renderDailyPage(pageContent, shiftInfo);
+      } else if (activeBookmark === 'work1') {
+        renderWorkPage(pageContent, 0, shiftInfo);
+      } else if (activeBookmark === 'work2') {
+        renderWorkPage(pageContent, 1, shiftInfo);
+      } else if (activeBookmark === 'alarms') {
+        renderAlarmsPage(pageContent);
+      } else if (activeBookmark === 'extra') {
+        renderExtraPage(pageContent);
+      } else if (activeBookmark === 'summary') {
+        renderSummaryPage(pageContent);
+      }
+    }
+
+    /**
+     * 1) 일일 계획표 페이지 (줄 클릭 시 연필/휴지통 해당일 부분 수정·삭제 + 새 항목 추가)
+     */
+    function renderDailyPage(container, shiftInfo) {
+      document.getElementById('pageTitle').textContent = '일일 계획표';
+      document.getElementById('pageSubInfo').textContent = '줄을 클릭하면 해당 날짜만 부분 수정(✎)·삭제(🗑)할 수 있습니다.';
+
+      const items = getDailyItemsForDate(selectedDateKey);
+      const doneCnt = items.filter((i) => i.done).length;
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between bg-[#faf5eb] border border-[#e8decb] rounded-xl px-3 py-2 text-xs">
+          <span class="font-semibold text-[#4a3d31]">달성 현황: <strong>${doneCnt} / ${items.length}</strong> 완료</span>
+          <button id="btnAddDailyItem" type="button" class="px-2.5 py-1 rounded-lg bg-[#3b2d23] text-white font-semibold hover:bg-[#4e3c30]">+ 항목 추가</button>
+        </div>
+
+        <div id="dailyInlineForm" class="hidden bg-[#fff8ec] border border-[#dfc9a6] rounded-xl p-3 space-y-2">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="dailyTimeInput" type="text" placeholder="시간 (예: 08:00)" class="sm:w-28 px-2.5 py-1.5 rounded-lg border border-[#d6c3a5] bg-white text-xs" />
+            <input id="dailyTextInput" type="text" placeholder="계획 내용 입력" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#d6c3a5] bg-white text-xs" />
+            <input id="dailyHoursInput" type="number" step="0.5" min="0" max="24" placeholder="시간(h)" class="sm:w-20 px-2.5 py-1.5 rounded-lg border border-[#d6c3a5] bg-white text-xs" />
+          </div>
+          <div class="flex justify-end gap-1.5">
+            <button id="btnCancelDailyForm" type="button" class="px-2.5 py-1 rounded-lg bg-[#ece4d6] text-xs font-medium">취소</button>
+            <button id="btnSaveDailyForm" type="button" class="px-3 py-1 rounded-lg bg-[#9a5b34] text-white text-xs font-bold">저장</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5" id="dailyListContainer">
+          ${
+            items.length === 0
+              ? `<div class="text-center py-8 text-xs text-[#857668] bg-[#faf6ee] rounded-xl border border-dashed border-[#e0d5c3]">표시할 일일 계획이 없습니다. '+ 항목 추가'로 등록해 보세요.</div>`
+              : items
+                  .map((it, idx) => `
+                    <div class="daily-row rounded-xl border ${it.done ? 'bg-[#f4f1ea] border-[#e3dcd0]' : 'bg-[#fffdf9] border-[#e7decb]'} p-2.5 transition">
+                      <div class="flex items-center gap-2.5">
+                        <input type="checkbox" data-d-chk="${idx}" class="w-4 h-4 rounded accent-[#4f6d52] cursor-pointer shrink-0" ${it.done ? 'checked' : ''} />
+                        <button type="button" data-d-select="${idx}" class="flex-1 text-left flex items-center gap-2 min-w-0">
+                          <span class="text-xs font-bold text-[#9a5b34] shrink-0">${escapeHtml(it.time || '-')}</span>
+                          <span class="text-xs sm:text-sm truncate ${it.done ? 'line-through text-[#8d7f71]' : 'text-[#2d2620] font-medium'}">${escapeHtml(it.text)}</span>
+                          ${it.targetHours ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#f2ece1] text-[#6b5a4b] shrink-0">${it.targetHours}h</span>` : ''}
+                        </button>
+                      </div>
+                      <!-- 클릭 시 나타나는 연필(수정) · 휴지통(삭제) 액션 바 -->
+                      <div data-d-actions="${idx}" class="hidden mt-2 pt-2 border-t border-[#efe6d6] flex items-center justify-end gap-2 text-xs">
+                        <span class="text-[11px] text-[#7c6d5e] mr-auto">이 날짜 항목 편집:</span>
+                        <button type="button" data-d-edit="${idx}" class="px-2.5 py-1 rounded-lg bg-[#eef4ff] text-[#1d4ed8] font-semibold border border-[#bfdbfe]">✎ 수정</button>
+                        <button type="button" data-d-del="${idx}" class="px-2.5 py-1 rounded-lg bg-[#fef2f2] text-[#b91c1c] font-semibold border border-[#fecaca]">🗑 삭제</button>
+                      </div>
+                    </div>
+                  `)
+                  .join('')
+          }
+        </div>
+      `;
+
+      let editingIdx = null;
+      const formEl = document.getElementById('dailyInlineForm');
+      const tInput = document.getElementById('dailyTimeInput');
+      const txtInput = document.getElementById('dailyTextInput');
+      const hInput = document.getElementById('dailyHoursInput');
+
+      const ensureCustomDailyArray = () => {
+        const dd = ensureDayData(selectedDateKey);
+        if (!Array.isArray(dd.daily)) {
+          dd.daily = getDailyItemsForDate(selectedDateKey).map(({ time, text, targetHours, shiftTag, done }) => ({
+            time,
+            text,
+            targetHours: Number(targetHours) || 0,
+            ...(shiftTag ? { shiftTag } : {}),
+            done: Boolean(done)
+          }));
+        }
+        return dd.daily;
+      };
+
+      document.getElementById('btnAddDailyItem').onclick = () => {
+        editingIdx = null;
+        tInput.value = '';
+        txtInput.value = '';
+        hInput.value = '1';
+        formEl.classList.remove('hidden');
+        txtInput.focus();
+      };
+
+      document.getElementById('btnCancelDailyForm').onclick = () => {
+        formEl.classList.add('hidden');
+        editingIdx = null;
+      };
+
+      document.getElementById('btnSaveDailyForm').onclick = () => {
+        const text = txtInput.value.trim();
+        if (!text) {
+          showToast('계획 내용을 입력해 주세요.', 'warn');
+          return;
+        }
+        persistState({ recordSnapshot: true });
+        const arr = ensureCustomDailyArray();
+        const payload = {
+          time: tInput.value.trim() || '-',
+          text,
+          targetHours: Number(hInput.value) || 0,
+          done: editingIdx !== null && arr[editingIdx] ? Boolean(arr[editingIdx].done) : false
+        };
+        if (editingIdx !== null && arr[editingIdx]) {
+          arr[editingIdx] = { ...arr[editingIdx], ...payload };
+        } else {
+          arr.push(payload);
+        }
+        persistState({ syncCloud: true });
+        renderAll();
+        showToast('해당 날짜 일일 계획이 저장되었습니다.', 'success');
+      };
+
+      container.querySelectorAll('[data-d-chk]').forEach((chk) => {
+        chk.onchange = () => {
+          const idx = Number(chk.getAttribute('data-d-chk'));
+          const arr = ensureCustomDailyArray();
+          if (arr[idx]) {
+            arr[idx].done = chk.checked;
+            persistState({ syncCloud: true });
+            renderCalendar();
+            renderDailyPage(container, shiftInfo);
+          }
+        };
+      });
+
+      container.querySelectorAll('[data-d-select]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = btn.getAttribute('data-d-select');
+          const actBar = container.querySelector(`[data-d-actions="${idx}"]`);
+          container.querySelectorAll('[data-d-actions]').forEach((el) => {
+            if (el !== actBar) el.classList.add('hidden');
+          });
+          if (actBar) actBar.classList.toggle('hidden');
+        };
+      });
+
+      container.querySelectorAll('[data-d-edit]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute('data-d-edit'));
+          const arr = ensureCustomDailyArray();
+          const target = arr[idx];
+          if (!target) return;
+          editingIdx = idx;
+          tInput.value = target.time === '-' ? '' : target.time;
+          txtInput.value = target.text;
+          hInput.value = target.targetHours || '';
+          formEl.classList.remove('hidden');
+          txtInput.focus();
+        };
+      });
+
+      container.querySelectorAll('[data-d-del]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute('data-d-del'));
+          persistState({ recordSnapshot: true });
+          const arr = ensureCustomDailyArray();
+          arr.splice(idx, 1);
+          persistState({ syncCloud: true });
+          renderAll();
+          showToast('선택한 항목이 삭제되었습니다.', 'success');
+        };
+      });
+    }
+
+    /**
+     * 2) 업무 체크 / 업무체크2 페이지
+     */
+    function renderWorkPage(container, slotIndex, shiftInfo) {
+      const isSecond = slotIndex === 1;
+      const shiftName = shiftInfo.shifts[slotIndex] || '';
+      document.getElementById('pageTitle').textContent = isSecond
+        ? `업무 체크 2 (${shiftName || '복수근무'})`
+        : `업무 체크 (${shiftName || '근무없음'})`;
+      document.getElementById('pageSubInfo').textContent = isSecond
+        ? '복수 근무 두 번째 근무 체크리스트입니다. 줄 클릭 시 연필·휴지통으로 부분 수정·삭제 가능.'
+        : '줄 클릭 시 연필(수정)·휴지통(삭제)으로 해당 날짜만 부분 수정·삭제할 수 있습니다.';
+
+      if (shiftInfo.vacationMode) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-[#75685c] bg-[#faf6ee] rounded-xl border border-[#e6dccb]">휴가 모드에서는 업무 체크리스트가 제외됩니다.</div>`;
+        return;
+      }
+
+      const items = getWorkItemsForSlot(selectedDateKey, slotIndex);
+      const doneCnt = items.filter((i) => i.done).length;
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between bg-[#f4f7f4] border border-[#d6e2d7] rounded-xl px-3 py-2 text-xs">
+          <span class="font-semibold text-[#2f4b32]">체크 진행: <strong>${doneCnt} / ${items.length}</strong> 완료</span>
+          <button id="btnAddWorkItem" type="button" class="px-2.5 py-1 rounded-lg bg-[#4f6d52] text-white font-semibold hover:bg-[#3f5842]">+ 체크항목 추가</button>
+        </div>
+
+        <div id="workInlineForm" class="hidden bg-[#f9fbf9] border border-[#c7dac9] rounded-xl p-3 space-y-2">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="workTimeInput" type="text" placeholder="시간대 (예: 08:00 ~ 08:20)" class="sm:w-36 px-2.5 py-1.5 rounded-lg border border-[#c7dac9] bg-white text-xs" />
+            <input id="workTitleInput" type="text" placeholder="업무명 입력" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#c7dac9] bg-white text-xs" />
+          </div>
+          <input id="workNoteInput" type="text" placeholder="세부 메모/주의사항 (선택)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#c7dac9] bg-white text-xs" />
+          <div class="flex justify-end gap-1.5">
+            <button id="btnCancelWorkForm" type="button" class="px-2.5 py-1 rounded-lg bg-[#e5ece6] text-xs font-medium">취소</button>
+            <button id="btnSaveWorkForm" type="button" class="px-3 py-1 rounded-lg bg-[#4f6d52] text-white text-xs font-bold">저장</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          ${
+            items.length === 0
+              ? `<div class="text-center py-8 text-xs text-[#857668] bg-[#faf6ee] rounded-xl border border-dashed border-[#e0d5c3]">등록된 업무 체크 항목이 없습니다.</div>`
+              : items
+                  .map((it, idx) => `
+                    <div class="rounded-xl border ${it.done ? 'bg-[#f3f5f3] border-[#dce3dc]' : 'bg-[#fffdf9] border-[#e7decb]'} p-2.5">
+                      <div class="flex items-start gap-2.5">
+                        <input type="checkbox" data-w-chk="${idx}" class="mt-0.5 w-4 h-4 rounded accent-[#4f6d52] cursor-pointer shrink-0" ${it.done ? 'checked' : ''} />
+                        <button type="button" data-w-select="${idx}" class="flex-1 text-left min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold text-[#4f6d52]">[${escapeHtml(it.time || '-')}]</span>
+                            <span class="text-xs sm:text-sm font-semibold ${it.done ? 'line-through text-[#858e86]' : 'text-[#2d2620]'}">${escapeHtml(it.title)}</span>
+                          </div>
+                          ${it.note ? `<p class="text-[11px] text-[#75685c] mt-0.5">※ ${escapeHtml(it.note)}</p>` : ''}
+                        </button>
+                      </div>
+                      <div data-w-actions="${idx}" class="hidden mt-2 pt-2 border-t border-[#efe6d6] flex items-center justify-end gap-2 text-xs">
+                        <span class="text-[11px] text-[#7c6d5e] mr-auto">이 날짜 업무항목 편집:</span>
+                        <button type="button" data-w-edit="${idx}" class="px-2.5 py-1 rounded-lg bg-[#eef4ff] text-[#1d4ed8] font-semibold border border-[#bfdbfe]">✎ 수정</button>
+                        <button type="button" data-w-del="${idx}" class="px-2.5 py-1 rounded-lg bg-[#fef2f2] text-[#b91c1c] font-semibold border border-[#fecaca]">🗑 삭제</button>
+                      </div>
+                    </div>
+                  `)
+                  .join('')
+          }
+        </div>
+      `;
+
+      let editingIdx = null;
+      const fieldKey = isSecond ? 'work2' : 'work1';
+      const formEl = document.getElementById('workInlineForm');
+      const tInput = document.getElementById('workTimeInput');
+      const titleInput = document.getElementById('workTitleInput');
+      const noteInput = document.getElementById('workNoteInput');
+
+      const ensureCustomWorkArray = () => {
+        const dd = ensureDayData(selectedDateKey);
+        if (!Array.isArray(dd[fieldKey])) {
+          dd[fieldKey] = getWorkItemsForSlot(selectedDateKey, slotIndex).map(({ time, title, note, shiftName: sn, done }) => ({
+            time,
+            title,
+            note: note || '',
+            ...(sn ? { shiftName: sn } : {}),
+            done: Boolean(done)
+          }));
+        }
+        return dd[fieldKey];
+      };
+
+      document.getElementById('btnAddWorkItem').onclick = () => {
+        editingIdx = null;
+        tInput.value = '';
+        titleInput.value = '';
+        noteInput.value = '';
+        formEl.classList.remove('hidden');
+        titleInput.focus();
+      };
+
+      document.getElementById('btnCancelWorkForm').onclick = () => {
+        formEl.classList.add('hidden');
+        editingIdx = null;
+      };
+
+      document.getElementById('btnSaveWorkForm').onclick = () => {
+        const title = titleInput.value.trim();
+        if (!title) {
+          showToast('업무명을 입력해 주세요.', 'warn');
+          return;
+        }
+        persistState({ recordSnapshot: true });
+        const arr = ensureCustomWorkArray();
+        const payload = {
+          time: tInput.value.trim() || '-',
+          title,
+          note: noteInput.value.trim(),
+          done: editingIdx !== null && arr[editingIdx] ? Boolean(arr[editingIdx].done) : false
+        };
+        if (editingIdx !== null && arr[editingIdx]) {
+          arr[editingIdx] = { ...arr[editingIdx], ...payload };
+        } else {
+          arr.push(payload);
+        }
+        persistState({ syncCloud: true });
+        renderWorkPage(container, slotIndex, shiftInfo);
+        showToast('업무 체크 항목이 저장되었습니다.', 'success');
+      };
+
+      container.querySelectorAll('[data-w-chk]').forEach((chk) => {
+        chk.onchange = () => {
+          const idx = Number(chk.getAttribute('data-w-chk'));
+          const arr = ensureCustomWorkArray();
+          if (arr[idx]) {
+            arr[idx].done = chk.checked;
+            persistState({ syncCloud: true });
+            renderWorkPage(container, slotIndex, shiftInfo);
+          }
+        };
+      });
+
+      container.querySelectorAll('[data-w-select]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = btn.getAttribute('data-w-select');
+          const actBar = container.querySelector(`[data-w-actions="${idx}"]`);
+          container.querySelectorAll('[data-w-actions]').forEach((el) => {
+            if (el !== actBar) el.classList.add('hidden');
+          });
+          if (actBar) actBar.classList.toggle('hidden');
+        };
+      });
+
+      container.querySelectorAll('[data-w-edit]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute('data-w-edit'));
+          const arr = ensureCustomWorkArray();
+          const target = arr[idx];
+          if (!target) return;
+          editingIdx = idx;
+          tInput.value = target.time === '-' ? '' : target.time;
+          titleInput.value = target.title;
+          noteInput.value = target.note || '';
+          formEl.classList.remove('hidden');
+          titleInput.focus();
+        };
+      });
+
+      container.querySelectorAll('[data-w-del]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute('data-w-del'));
+          persistState({ recordSnapshot: true });
+          const arr = ensureCustomWorkArray();
+          arr.splice(idx, 1);
+          persistState({ syncCloud: true });
+          renderWorkPage(container, slotIndex, shiftInfo);
+          showToast('업무 체크 항목이 삭제되었습니다.', 'success');
+        };
+      });
+    }
+
+    /**
+     * 3) 알림 · 알람 시간표 페이지 (항목 클릭 시 건별 알림/알람/꺼짐 + 소리 프리셋 + 미리듣기 직접 설정)
+     */
+    function renderAlarmsPage(container) {
+      document.getElementById('pageTitle').textContent = '알림 · 알람 시간표';
+      document.getElementById('pageSubInfo').textContent = '각 항목을 클릭하면 알림/알람 구분과 개별 알림음을 건건이 설정할 수 있습니다.';
+
+      const alarms = getAlarmsForDate(selectedDateKey);
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between bg-[#fbf4ea] border border-[#e7d6be] rounded-xl px-3 py-2 text-xs">
+          <span class="font-semibold text-[#6b3e1e]">항목별 소리·구분 개별 제어</span>
+          <button id="btnAddAlarmRow" type="button" class="px-2.5 py-1 rounded-lg bg-[#9a5b34] text-white font-semibold hover:bg-[#824b29]">+ 알림/알람 추가</button>
+        </div>
+
+        <div class="space-y-2">
+          ${alarms
+            .map((al, idx) => {
+              const kindBadge =
+                al.kind === 'alarm'
+                  ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">알람(강함)</span>`
+                  : al.kind === 'off'
+                  ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-stone-200 text-stone-600 font-semibold">꺼짐</span>`
+                  : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">알림(띠링)</span>`;
+
+              const soundLabel = (SOUND_PRESETS.find((s) => s.id === al.sound) || SOUND_PRESETS[0]).name;
+
+              return `
+                <div class="rounded-xl border border-[#e6dccb] bg-[#fffdf9] p-3">
+                  <button type="button" data-al-toggle="${idx}" class="w-full text-left flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        ${kindBadge}
+                        <span class="text-sm font-bold text-[#9a5b34]">${escapeHtml(al.time)}</span>
+                        <span class="text-xs sm:text-sm font-semibold text-[#2d2620] truncate">${escapeHtml(al.label)}</span>
+                      </div>
+                      <p class="text-[11px] text-[#75685c] mt-0.5">음원: ${escapeHtml(soundLabel)} · 클릭하여 건별 설정</p>
+                    </div>
+                    <span class="text-xs text-[#9a5b34] font-bold shrink-0">설정 ▾</span>
+                  </button>
+
+                  <!-- 건별 인라인 설정 패널 -->
+                  <div data-al-panel="${idx}" class="hidden mt-3 pt-3 border-t border-[#efe6d6] space-y-2.5 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-[11px] font-semibold text-[#5e5043] mb-1">시간</label>
+                        <input type="time" data-al-time="${idx}" value="${escapeHtml(al.time)}" class="w-full px-2.5 py-1.5 rounded-lg border border-[#d8c7ad] bg-white" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-[#5e5043] mb-1">제목</label>
+                        <input type="text" data-al-label="${idx}" value="${escapeHtml(al.label)}" class="w-full px-2.5 py-1.5 rounded-lg border border-[#d8c7ad] bg-white" />
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-[11px] font-semibold text-[#5e5043] mb-1">알림 / 알람 구분</label>
+                        <select data-al-kind="${idx}" class="w-full px-2.5 py-1.5 rounded-lg border border-[#d8c7ad] bg-white font-medium">
+                          <option value="notify" ${al.kind === 'notify' ? 'selected' : ''}>알림 (띠링)</option>
+                          <option value="alarm" ${al.kind === 'alarm' ? 'selected' : ''}>알람 (강한 알람)</option>
+                          <option value="off" ${al.kind === 'off' ? 'selected' : ''}>꺼짐</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-[#5e5043] mb-1">개별 알림음</label>
+                        <div class="flex gap-1.5">
+                          <select data-al-sound="${idx}" class="flex-1 px-2 py-1.5 rounded-lg border border-[#d8c7ad] bg-white">
+                            ${SOUND_PRESETS.map((sp) => `<option value="${sp.id}" ${al.sound === sp.id ? 'selected' : ''}>${sp.name}</option>`).join('')}
+                          </select>
+                          <button type="button" data-al-preview="${idx}" class="px-2.5 py-1.5 rounded-lg bg-[#f3ece0] hover:bg-[#e7dcc8] border border-[#d6c5ab] font-semibold shrink-0" title="미리듣기">🔊</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                      <button type="button" data-al-del="${idx}" class="px-2.5 py-1 rounded-lg bg-[#fef2f2] text-[#b91c1c] font-semibold border border-[#fecaca]">🗑 삭제</button>
+                      <button type="button" data-al-save="${idx}" class="px-3 py-1 rounded-lg bg-[#3b2d23] text-white font-bold">건별 저장</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+      const ensureCustomAlarms = () => {
+        const dd = ensureDayData(selectedDateKey);
+        if (!Array.isArray(dd.alarms)) {
+          dd.alarms = getAlarmsForDate(selectedDateKey).map((a) => ({ ...a }));
+        }
+        return dd.alarms;
+      };
+
+      document.getElementById('btnAddAlarmRow').onclick = () => {
+        persistState({ recordSnapshot: true });
+        const arr = ensureCustomAlarms();
+        arr.push({
+          id: 'al_' + Date.now(),
+          time: '12:00',
+          label: '새 알림 항목',
+          kind: 'notify',
+          sound: 'chime_soft',
+          enabled: true
+        });
+        persistState({ syncCloud: true });
+        renderAlarmsPage(container);
+        showToast('새 알림 항목이 추가되었습니다. 클릭해 소리와 시간을 설정하세요.', 'success');
+      };
+
+      container.querySelectorAll('[data-al-toggle]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = btn.getAttribute('data-al-toggle');
+          const panel = container.querySelector(`[data-al-panel="${idx}"]`);
+          if (panel) panel.classList.toggle('hidden');
+        };
+      });
+
+      container.querySelectorAll('[data-al-preview]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = btn.getAttribute('data-al-preview');
+          const sel = container.querySelector(`[data-al-sound="${idx}"]`);
+          playSoundPreset(sel ? sel.value : 'chime_soft');
+        };
+      });
+
+      container.querySelectorAll('[data-al-save]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute('data-al-save'));
+          persistState({ recordSnapshot: true });
+          const arr = ensureCustomAlarms();
+          if (!arr[idx]) return;
+          const timeVal = container.querySelector(`[data-al-time="${idx}"]`).value || '08:00';
+          const labelVal = (container.querySelector(`[data-al-label="${idx}"]`).value || '').trim() || '알림';
+          const kindVal = container.querySelector(`[data-al-kind="${idx}"]`).value;
+          const soundVal = container.querySelector(`[data-al-sound="${idx}"]`).value;
+
+          arr[idx] = {
+            ...arr[idx],
+            time: timeVal,
+            label: labelVal,
+            kind: kindVal,
+            sound: soundVal,
+            enabled: kindVal !== 'off'
+          };
+          persistState({ syncCloud: true });
+          renderAlarmsPage(container);
+          showToast(`'${labelVal}' 건별 알림 설정이 저장되었습니다.`, 'success');
+        };
+      });
+
+      container.querySelectorAll('[data-al-del]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute('data-al-del'));
+          persistState({ recordSnapshot: true });
+          const arr = ensureCustomAlarms();
+          arr.splice(idx, 1);
+          persistState({ syncCloud: true });
+          renderAlarmsPage(container);
+          showToast('알림 항목이 삭제되었습니다.', 'success');
+        };
+      });
+    }
+
+    /**
+     * 4) 기타 일정 & 오늘 할 일(미완료 이월) & 날짜별 메모 페이지
+     */
+    function renderExtraPage(container) {
+      document.getElementById('pageTitle').textContent = '기타 일정 · 할 일 · 메모';
+      document.getElementById('pageSubInfo').textContent = '기타 일정, 미완료 할 일 이월, 날짜별 특이사항 메모를 관리합니다.';
+
+      const dd = ensureDayData(selectedDateKey);
+      if (!Array.isArray(dd.extraEvents)) dd.extraEvents = [];
+      if (!Array.isArray(dd.todos)) dd.todos = [];
+      if (typeof dd.memo !== 'string') dd.memo = '';
+
+      container.innerHTML = `
+        <!-- 오늘 할 일(To-Do) & 미완료 다음 날 이월 -->
+        <div class="rounded-xl border border-[#e6dccb] bg-[#faf6ee] p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold text-[#3b2d23]">☑ 오늘 할 일 (To-Do)</span>
+            <button id="btnCarryOverTodos" type="button" class="px-2.5 py-1 rounded-lg bg-[#fffdf9] hover:bg-[#f0e6d6] border border-[#d6c4a8] text-[11px] font-semibold text-[#7c4a27]">
+              미완료 → 다음 날 이월
+            </button>
+          </div>
+
+          <div class="flex gap-1.5">
+            <input id="newTodoInput" type="text" placeholder="할 일 입력..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#d8c7ad] bg-white text-xs" />
+            <button id="btnAddTodo" type="button" class="px-3 py-1.5 rounded-lg bg-[#3b2d23] text-white text-xs font-bold">추가</button>
+          </div>
+
+          <div class="space-y-1">
+            ${
+              dd.todos.length === 0
+                ? `<p class="text-[11px] text-[#857668] py-1">등록된 할 일이 없습니다.</p>`
+                : dd.todos
+                    .map((t, i) => `
+                      <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-[#ece3d3] text-xs">
+                        <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                          <input type="checkbox" data-td-chk="${i}" class="w-4 h-4 accent-[#9a5b34]" ${t.done ? 'checked' : ''} />
+                          <span class="truncate ${t.done ? 'line-through text-[#8d7f71]' : 'text-[#2d2620]'}">${escapeHtml(t.text)}</span>
+                        </label>
+                        <button type="button" data-td-del="${i}" class="text-[#b91c1c] hover:underline text-[11px] px-1">삭제</button>
+                      </div>
+                    `)
+                    .join('')
+            }
+          </div>
+        </div>
+
+        <!-- 기타 일정 -->
+        <div class="rounded-xl border border-[#e6dccb] bg-[#fffdf9] p-3 space-y-2">
+          <div class="text-xs font-bold text-[#3b2d23]">📌 기타 일정</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <input id="extraTimeInput" type="text" placeholder="시간 (예: 14:00)" class="px-2.5 py-1.5 rounded-lg border border-[#d8c7ad] bg-white text-xs" />
+            <input id="extraTitleInput" type="text" placeholder="일정 제목" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-[#d8c7ad] bg-white text-xs" />
+          </div>
+          <div class="flex gap-1.5">
+            <input id="extraNoteInput" type="text" placeholder="상세 메모 (선택)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#d8c7ad] bg-white text-xs" />
+            <button id="btnAddExtra" type="button" class="px-3 py-1.5 rounded-lg bg-[#6b537c] text-white text-xs font-bold">등록</button>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            ${dd.extraEvents
+              .map((ev, i) => `
+                <div class="flex items-start justify-between gap-2 p-2 rounded-lg bg-[#f9f5ee] border border-[#eae0cf] text-xs">
+                  <div>
+                    <span class="font-bold text-[#6b537c]">[${escapeHtml(ev.time || '-')}]</span>
+                    <span class="font-semibold text-[#2d2620] ml-1">${escapeHtml(ev.title)}</span>
+                    ${ev.note ? `<p class="text-[11px] text-[#75685c] mt-0.5">${escapeHtml(ev.note)}</p>` : ''}
+                  </div>
+                  <button type="button" data-ev-del="${i}" class="text-[#b91c1c] text-xs px-1.5 py-0.5 rounded hover:bg-rose-50">🗑</button>
+                </div>
+              `)
+              .join('')}
+          </div>
+        </div>
+
+        <!-- 날짜별 메모 -->
+        <div class="rounded-xl border border-[#e6dccb] bg-[#fffdf9] p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#3b2d23]">📝 날짜별 메모 / 특이사항</span>
+            <button id="btnSaveMemo" type="button" class="px-2.5 py-1 rounded-lg bg-[#3b2d23] text-white text-xs font-semibold">메모 저장</button>
+          </div>
+          <textarea id="dayMemoTextarea" rows="3" placeholder="이 날짜의 특이사항이나 기록을 남겨보세요..." class="w-full p-2.5 rounded-lg border border-[#d8c7ad] bg-[#fffdf9] text-xs">${escapeHtml(dd.memo)}</textarea>
+        </div>
+      `;
+
+      document.getElementById('btnAddTodo').onclick = () => {
+        const inp = document.getElementById('newTodoInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        persistState({ recordSnapshot: true });
+        dd.todos.push({ id: 'td_' + Date.now(), text: txt, done: false });
+        persistState({ syncCloud: true });
+        renderExtraPage(container);
+      };
+
+      container.querySelectorAll('[data-td-chk]').forEach((chk) => {
+        chk.onchange = () => {
+          const i = Number(chk.getAttribute('data-td-chk'));
+          if (dd.todos[i]) {
+            dd.todos[i].done = chk.checked;
+            persistState({ syncCloud: true });
+          }
+        };
+      });
+
+      container.querySelectorAll('[data-td-del]').forEach((btn) => {
+        btn.onclick = () => {
+          const i = Number(btn.getAttribute('data-td-del'));
+          persistState({ recordSnapshot: true });
+          dd.todos.splice(i, 1);
+          persistState({ syncCloud: true });
+          renderExtraPage(container);
+        };
+      });
+
+      document.getElementById('btnCarryOverTodos').onclick = () => {
+        const unfinished = dd.todos.filter((t) => !t.done);
+        if (!unfinished.length) {
+          showToast('이월할 미완료 할 일이 없습니다.', 'info');
+          return;
+        }
+        persistState({ recordSnapshot: true });
+        const nextKey = addDaysKey(selectedDateKey, 1);
+        const nextDd = ensureDayData(nextKey);
+        if (!Array.isArray(nextDd.todos)) nextDd.todos = [];
+        unfinished.forEach((u) => nextDd.todos.push({ ...u, id: 'td_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5) }));
+        dd.todos = dd.todos.filter((t) => t.done);
+        persistState({ syncCloud: true });
+        renderExtraPage(container);
+        showToast(`미완료 ${unfinished.length}건을 ${nextKey}로 이월했습니다!`, 'success');
+      };
+
+      document.getElementById('btnAddExtra').onclick = () => {
+        const title = document.getElementById('extraTitleInput').value.trim();
+        if (!title) {
+          showToast('일정 제목을 입력해 주세요.', 'warn');
+          return;
+        }
+        persistState({ recordSnapshot: true });
+        dd.extraEvents.push({
+          id: 'ev_' + Date.now(),
+          time: document.getElementById('extraTimeInput').value.trim() || '-',
+          title,
+          note: document.getElementById('extraNoteInput').value.trim()
+        });
+        persistState({ syncCloud: true });
+        renderExtraPage(container);
+        showToast('기타 일정이 등록되었습니다.', 'success');
+      };
+
+      container.querySelectorAll('[data-ev-del]').forEach((btn) => {
+        btn.onclick = () => {
+          const i = Number(btn.getAttribute('data-ev-del'));
+          persistState({ recordSnapshot: true });
+          dd.extraEvents.splice(i, 1);
+          persistState({ syncCloud: true });
+          renderExtraPage(container);
+        };
+      });
+
+      document.getElementById('btnSaveMemo').onclick = () => {
+        persistState({ recordSnapshot: true });
+        dd.memo = document.getElementById('dayMemoTextarea').value;
+        persistState({ syncCloud: true });
+        renderCalendar();
+        showToast('메모가 저장되었습니다.', 'success');
+      };
+    }
+
+    /**
+     * 5) 실적 대조표 (월간 근무 일수, 목표 시간 대비 달성률 요약)
+     */
+    function renderSummaryPage(container) {
+      document.getElementById('pageTitle').textContent = `${viewYear}년 ${viewMonth + 1}월 실적 대조표`;
+      document.getElementById('pageSubInfo').textContent = '이번 달 근무 형태별 집계 및 계획 달성률을 한눈에 확인합니다.';
+
+      const lastDay = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const shiftCounts = {};
+      let vacationDays = 0;
+      let totalPlannedHours = 0;
+      let totalCompletedHours = 0;
+      let totalTasks = 0;
+      let doneTasks = 0;
+
+      for (let d = 1; d <= lastDay; d++) {
+        const k = formatDateKey(new Date(viewYear, viewMonth, d));
+        const info = getDayShiftInfo(k);
+        if (info.vacationMode) {
+          vacationDays++;
+        } else {
+          info.shifts.forEach((sh) => {
+            shiftCounts[sh] = (shiftCounts[sh] || 0) + 1;
+          });
+        }
+
+        const dailyItems = getDailyItemsForDate(k);
+        dailyItems.forEach((it) => {
+          const hrs = Number(it.targetHours) || 0;
+          totalPlannedHours += hrs;
+          totalTasks++;
+          if (it.done) {
+            totalCompletedHours += hrs;
+            doneTasks++;
+          }
+        });
+      }
+
+      const rate = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-[#faf5eb] border border-[#e6dccb]">
+            <div class="text-[11px] text-[#75685c]">일일 계획 달성률</div>
+            <div class="text-xl font-bold text-[#3b2d23] mt-0.5">${rate}% <span class="text-xs font-normal text-[#75685c]">(${doneTasks}/${totalTasks})</span></div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#faf5eb] border border-[#e6dccb]">
+            <div class="text-[11px] text-[#75685c]">계획 시간 실적</div>
+            <div class="text-xl font-bold text-[#9a5b34] mt-0.5">${totalCompletedHours.toFixed(1)}h <span class="text-xs font-normal text-[#75685c]">/ ${totalPlannedHours.toFixed(1)}h</span></div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#fffdf9] border border-[#e6dccb] space-y-2">
+          <div class="text-xs font-bold text-[#3b2d23]">월간 근무 집계</div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            ${SHIFT_OPTIONS.map((opt) => `
+              <span class="px-2.5 py-1 rounded-lg bg-[#f5efe4] border border-[#e3d7c3] font-semibold">
+                ${opt.label}: <strong>${shiftCounts[opt.id] || 0}</strong>일
+              </span>
+            `).join('')}
+            <span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900 font-semibold">
+              휴가: <strong>${vacationDays}</strong>일
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 통합 검색 모달 로직
+    // =========================================================================
+    function openSearchModal() {
+      const modal = document.getElementById('searchModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('searchKeywordInput').focus();
+    }
+
+    function runSearch() {
+      const kw = (document.getElementById('searchKeywordInput').value || '').trim().toLowerCase();
+      const listEl = document.getElementById('searchResultsList');
+      if (!kw) {
+        listEl.innerHTML = `<p class="text-xs text-[#75685c]">검색어를 입력해 주세요.</p>`;
+        return;
+      }
+
+      const matches = [];
+      const allKeys = new Set([...Object.keys(state.dayData || {}), ...Object.keys(state.dayShifts || {})]);
+      allKeys.forEach((dateKey) => {
+        if (dateKey.toLowerCase().includes(kw)) {
+          matches.push({ dateKey, type: '날짜', text: `${dateKey} 일정 보기` });
+        }
+        const dd = state.dayData[dateKey] || {};
+        (dd.daily || []).forEach((it) => {
+          if ((it.text || '').toLowerCase().includes(kw)) {
+            matches.push({ dateKey, type: '일일계획', text: `${it.time || ''} ${it.text}` });
+          }
+        });
+        ['work1', 'work2'].forEach((wk) => {
+          (dd[wk] || []).forEach((it) => {
+            if (((it.title || '') + ' ' + (it.note || '')).toLowerCase().includes(kw)) {
+              matches.push({ dateKey, type: wk === 'work1' ? '업무체크' : '업무체크2', text: `${it.title} ${it.note ? '- ' + it.note : ''}` });
+            }
+          });
+        });
+        (dd.extraEvents || []).forEach((ev) => {
+          if (((ev.title || '') + ' ' + (ev.note || '')).toLowerCase().includes(kw)) {
+            matches.push({ dateKey, type: '기타일정', text: `${ev.time || ''} ${ev.title}` });
+          }
+        });
+        if ((dd.memo || '').toLowerCase().includes(kw)) {
+          matches.push({ dateKey, type: '메모', text: dd.memo });
+        }
+      });
+
+      matches.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+      if (!matches.length) {
+        listEl.innerHTML = `<p class="text-xs text-[#75685c]">'${escapeHtml(kw)}'에 대한 검색 결과가 없습니다.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = matches
+        .slice(0, 50)
+        .map((m) => `
+          <button type="button" data-jump-date="${m.dateKey}" class="w-full text-left p-2.5 rounded-xl bg-[#faf6ee] hover:bg-[#f2e8d7] border border-[#e4d8c3] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#3b2d23] text-white mr-1.5">${escapeHtml(m.type)}</span>
+              <span class="text-xs font-semibold text-[#2d2620]">${escapeHtml(m.text)}</span>
+            </div>
+            <span class="text-xs font-bold text-[#9a5b34] shrink-0">${escapeHtml(m.dateKey)} →</span>
+          </button>
+        `)
+        .join('');
+
+      listEl.querySelectorAll('[data-jump-date]').forEach((btn) => {
+        btn.onclick = () => {
+          selectedDateKey = btn.getAttribute('data-jump-date');
+          const dt = parseDateKey(selectedDateKey);
+          viewYear = dt.getFullYear();
+          viewMonth = dt.getMonth();
+          closeModal('searchModal');
+          renderAll();
+        };
+      });
+    }
+
+    // =========================================================================
+    // 설정 모달 (기본·순환 / 기본 템플릿 편집·초기화 / 빨간날·임시휴일 / 클라우드·공유)
+    // =========================================================================
+    function openSettingsModal(tab = 'general') {
+      activeSettingsTab = tab;
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderSettingsTab();
+    }
+
+    function renderSettingsTab() {
+      document.querySelectorAll('.stab-btn').forEach((btn) => {
+        const isAct = btn.getAttribute('data-stab') === activeSettingsTab;
+        btn.className = isAct
+          ? 'stab-btn px-3 py-2 rounded-t-xl bg-[#fffdf9] border border-b-0 border-[#dfd2be] text-[#2d2620] font-bold'
+          : 'stab-btn px-3 py-2 rounded-t-xl bg-[#f1e9da] text-[#6b5a4b] hover:bg-[#e8dcc7]';
+      });
+
+      const body = document.getElementById('settingsBody');
+      if (activeSettingsTab === 'general') {
+        renderSettingsGeneral(body);
+      } else if (activeSettingsTab === 'templates') {
+        renderSettingsTemplates(body);
+      } else if (activeSettingsTab === 'holidays') {
+        renderSettingsHolidays(body);
+      } else if (activeSettingsTab === 'cloud') {
+        renderSettingsCloud(body);
+      }
+    }
+
+    function renderSettingsGeneral(body) {
+      body.innerHTML = `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#3b2d23] mb-1">플래너 제목</label>
+            <input id="cfgAppName" type="text" value="${escapeHtml(state.appName)}" class="w-full px-3 py-2 rounded-xl border border-[#d8c7ad] bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#3b2d23] mb-1">5일 순환 기본 순서 (쉼표로 구분)</label>
+            <input id="cfgCycleOrder" type="text" value="${escapeHtml((state.cycleOrder || DEFAULT_FIVE_CYCLE).join(', '))}" class="w-full px-3 py-2 rounded-xl border border-[#d8c7ad] bg-white text-sm" />
+            <p class="text-[11px] text-[#75685c] mt-1">기본값: 오후, 오전, 야간1, 야간2, 휴일</p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="btnResetCycleDefault" type="button" class="px-3 py-2 rounded-xl bg-[#f3ece0] border border-[#d8c7ad] text-xs font-semibold">순환 기본값 복원</button>
+            <button id="btnSaveGeneralCfg" type="button" class="px-4 py-2 rounded-xl bg-[#3b2d23] text-white text-xs font-bold">저장</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnResetCycleDefault').onclick = () => {
+        document.getElementById('cfgCycleOrder').value = DEFAULT_FIVE_CYCLE.join(', ');
+      };
+
+      document.getElementById('btnSaveGeneralCfg').onclick = () => {
+        persistState({ recordSnapshot: true });
+        state.appName = (document.getElementById('cfgAppName').value || '').trim() || '교대근무 다이어리 플래너';
+        const parts = document
+          .getElementById('cfgCycleOrder')
+          .value.split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (parts.length) state.cycleOrder = parts;
+        persistState({ syncCloud: true });
+        renderAll();
+        showToast('기본 및 순환 설정이 저장되었습니다.', 'success');
+      };
+    }
+
+    /**
+     * 기본 템플릿 편집 및 초기화 (전체 날짜 바탕 수정/추가/삭제 및 근무별/전체 초기화)
+     */
+    function renderSettingsTemplates(body) {
+      const shiftKeys = ['공통', '오전', '오후', '야간1', '야간2', '오전일부', '오후일부', '휴일'];
+
+      body.innerHTML = `
+        <div class="p-3 rounded-xl bg-[#faf5eb] border border-[#e6dccb] flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-[#4a3d31]">여기서 수정·추가·삭제하면 <strong>기본 템플릿 바탕</strong>이 변경되고, 초기화 버튼으로 언제든 원상복구할 수 있습니다.</span>
+          <button id="btnResetAllTemplates" type="button" class="px-3 py-1.5 rounded-lg bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca] text-xs font-bold">전체 기본 템플릿 초기화</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 일일계획 기본 템플릿 -->
+          <div class="p-3 rounded-xl border border-[#e5dccb] bg-white space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#3b2d23]">일일계획 기본 템플릿</span>
+              <select id="tplDailyShiftSel" class="px-2 py-1 rounded-lg border border-[#d8c7ad] text-xs">
+                ${shiftKeys.map((k) => `<option value="${k}">${k}</option>`).join('')}
+              </select>
+            </div>
+            <div id="tplDailyItemsList" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+            <div class="flex gap-1.5 pt-1">
+              <input id="tplDailyTime" type="text" placeholder="시간" class="w-20 px-2 py-1 rounded-lg border border-[#d8c7ad] text-xs" />
+              <input id="tplDailyText" type="text" placeholder="기본 항목 내용" class="flex-1 px-2 py-1 rounded-lg border border-[#d8c7ad] text-xs" />
+              <button id="btnAddTplDaily" type="button" class="px-2.5 py-1 rounded-lg bg-[#3b2d23] text-white text-xs font-bold">추가</button>
+            </div>
+          </div>
+
+          <!-- 업무체크 기본 템플릿 -->
+          <div class="p-3 rounded-xl border border-[#e5dccb] bg-white space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#3b2d23]">업무체크 기본 템플릿</span>
+              <select id="tplWorkShiftSel" class="px-2 py-1 rounded-lg border border-[#d8c7ad] text-xs">
+                ${['오전', '오후', '야간1', '야간2', '오전일부', '오후일부', '휴일'].map((k) => `<option value="${k}">${k}</option>`).join('')}
+              </select>
+            </div>
+            <div id="tplWorkItemsList" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+            <div class="flex gap-1.5 pt-1">
+              <input id="tplWorkTime" type="text" placeholder="시간대" class="w-24 px-2 py-1 rounded-lg border border-[#d8c7ad] text-xs" />
+              <input id="tplWorkTitle" type="text" placeholder="기본 업무명" class="flex-1 px-2 py-1 rounded-lg border border-[#d8c7ad] text-xs" />
+              <button id="btnAddTplWork" type="button" class="px-2.5 py-1 rounded-lg bg-[#4f6d52] text-white text-xs font-bold">추가</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const selD = document.getElementById('tplDailyShiftSel');
+      const selW = document.getElementById('tplWorkShiftSel');
+
+      const drawDailyTplList = () => {
+        const key = selD.value;
+        const arr = state.templates.daily[key] || [];
+        const box = document.getElementById('tplDailyItemsList');
+        box.innerHTML = arr
+          .map((it, idx) => `
+            <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-[#faf6ee] border border-[#ece2d0] text-xs">
+              <span class="truncate"><strong>${escapeHtml(it.time)}</strong> ${escapeHtml(it.text)}</span>
+              <button type="button" data-td-rm="${idx}" class="text-[#b91c1c] font-bold px-1">✕</button>
+            </div>
+          `)
+          .join('') || `<p class="text-[11px] text-[#857668]">항목 없음</p>`;
+
+        box.querySelectorAll('[data-td-rm]').forEach((btn) => {
+          btn.onclick = () => {
+            persistState({ recordSnapshot: true });
+            state.templates.daily[key].splice(Number(btn.getAttribute('data-td-rm')), 1);
+            persistState({ syncCloud: true });
+            drawDailyTplList();
+          };
+        });
+      };
+
+      const drawWorkTplList = () => {
+        const key = selW.value;
+        const arr = state.templates.workCheck[key] || [];
+        const box = document.getElementById('tplWorkItemsList');
+        box.innerHTML = arr
+          .map((it, idx) => `
+            <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-[#f4f7f4] border border-[#dce6dd] text-xs">
+              <span class="truncate"><strong>[${escapeHtml(it.time)}]</strong> ${escapeHtml(it.title)}</span>
+              <button type="button" data-tw-rm="${idx}" class="text-[#b91c1c] font-bold px-1">✕</button>
+            </div>
+          `)
+          .join('') || `<p class="text-[11px] text-[#857668]">항목 없음</p>`;
+
+        box.querySelectorAll('[data-tw-rm]').forEach((btn) => {
+          btn.onclick = () => {
+            persistState({ recordSnapshot: true });
+            state.templates.workCheck[key].splice(Number(btn.getAttribute('data-tw-rm')), 1);
+            persistState({ syncCloud: true });
+            drawWorkTplList();
+          };
+        });
+      };
+
+      selD.onchange = drawDailyTplList;
+      selW.onchange = drawWorkTplList;
+
+      document.getElementById('btnAddTplDaily').onclick = () => {
+        const text = document.getElementById('tplDailyText').value.trim();
+        if (!text) return;
+        persistState({ recordSnapshot: true });
+        const key = selD.value;
+        if (!state.templates.daily[key]) state.templates.daily[key] = [];
+        state.templates.daily[key].push({
+          time: document.getElementById('tplDailyTime').value.trim() || '-',
+          text,
+          targetHours: 1
+        });
+        document.getElementById('tplDailyText').value = '';
+        persistState({ syncCloud: true });
+        drawDailyTplList();
+        showToast('기본 일일계획 템플릿에 추가되었습니다.', 'success');
+      };
+
+      document.getElementById('btnAddTplWork').onclick = () => {
+        const title = document.getElementById('tplWorkTitle').value.trim();
+        if (!title) return;
+        persistState({ recordSnapshot: true });
+        const key = selW.value;
+        if (!state.templates.workCheck[key]) state.templates.workCheck[key] = [];
+        state.templates.workCheck[key].push({
+          time: document.getElementById('tplWorkTime').value.trim() || '-',
+          title,
+          note: ''
+        });
+        document.getElementById('tplWorkTitle').value = '';
+        persistState({ syncCloud: true });
+        drawWorkTplList();
+        showToast('기본 업무체크 템플릿에 추가되었습니다.', 'success');
+      };
+
+      document.getElementById('btnResetAllTemplates').onclick = () => {
+        persistState({ recordSnapshot: true });
+        state.templates = createDefaultTemplates();
+        persistState({ syncCloud: true });
+        renderSettingsTemplates(body);
+        renderAll();
+        showToast('모든 기본 템플릿이 초기 기본값으로 복원되었습니다.', 'success');
+      };
+
+      drawDailyTplList();
+      drawWorkTplList();
+    }
+
+    /**
+     * 빨간날 규칙 안내 & 사용자 지정 임시공휴일 등록/삭제
+     */
+    function renderSettingsHolidays(body) {
+      const customEntries = Object.entries(state.customHolidays || {}).sort((a, b) => a[0].localeCompare(b[0]));
+
+      body.innerHTML = `
+        <div class="p-3 rounded-xl bg-[#fff7f7] border border-[#f2d2d2] text-xs space-y-1 text-[#5c2b2b]">
+          <div class="font-bold text-[#c93b3b]">★ 자동 빨간날 규칙</div>
+          <p>• <strong>일요일</strong>은 기본 빨간날이며, <strong>토요일</strong>은 기본 빨간날에서 제외(파란색)됩니다.</p>
+          <p>• 대한민국 공휴일, <strong>근로자의 날(5/1)</strong>, <strong>회사 창립기념일(5/21)</strong>, <strong>노조 창립기념일(11/1)</strong>이 빨간날로 표시되며, <strong>5/21이나 11/1이 토·일요일이면 다음 평일을 대체공휴일</strong>로 자동 지정합니다.</p>
+        </div>
+
+        <div class="p-3 rounded-xl border border-[#e5dccb] bg-white space-y-2.5">
+          <div class="text-xs font-bold text-[#3b2d23]">임시공휴일(빨간날) 직접 등록</div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="customHolDate" type="date" value="${escapeHtml(selectedDateKey)}" class="px-3 py-1.5 rounded-lg border border-[#d8c7ad] text-xs" />
+            <input id="customHolTitle" type="text" placeholder="임시공휴일 명칭 (예: 임시공휴일, 특별휴무)" class="flex-1 px-3 py-1.5 rounded-lg border border-[#d8c7ad] text-xs" />
+            <button id="btnAddCustomHol" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#c93b3b] text-white text-xs font-bold">등록</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-[#3b2d23]">등록된 사용자 지정 임시공휴일</div>
+          ${
+            customEntries.length === 0
+              ? `<p class="text-xs text-[#75685c] bg-[#faf6ee] p-3 rounded-xl border border-[#e6dccb]">등록된 임시공휴일이 없습니다.</p>`
+              : customEntries
+                  .map(([dKey, title]) => `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#fffdf9] border border-[#e5dccb] text-xs">
+                      <span><strong class="text-[#c93b3b]">${escapeHtml(dKey)}</strong> — ${escapeHtml(title)}</span>
+                      <button type="button" data-del-hol="${escapeHtml(dKey)}" class="px-2 py-0.5 rounded bg-rose-50 text-[#b91c1c] font-semibold border border-rose-200">삭제</button>
+                    </div>
+                  `)
+                  .join('')
+          }
+        </div>
+      `;
+
+      document.getElementById('btnAddCustomHol').onclick = () => {
+        const dKey = document.getElementById('customHolDate').value;
+        const title = (document.getElementById('customHolTitle').value || '').trim() || '임시공휴일';
+        if (!dKey) {
+          showToast('날짜를 선택해 주세요.', 'warn');
+          return;
+        }
+        persistState({ recordSnapshot: true });
+        state.customHolidays[dKey] = title;
+        persistState({ syncCloud: true });
+        renderSettingsHolidays(body);
+        renderCalendar();
+        showToast(`${dKey} (${title}) 임시공휴일이 등록되었습니다.`, 'success');
+      };
+
+      body.querySelectorAll('[data-del-hol]').forEach((btn) => {
+        btn.onclick = () => {
+          const dKey = btn.getAttribute('data-del-hol');
+          persistState({ recordSnapshot: true });
+          delete state.customHolidays[dKey];
+          persistState({ syncCloud: true });
+          renderSettingsHolidays(body);
+          renderCalendar();
+          showToast(`${dKey} 임시공휴일이 삭제되었습니다.`, 'success');
+        };
+      });
+    }
+
+    /**
+     * 클라우드 동기화, JSON 백업/불러오기, 공유용 빈 템플릿 내보내기
+     */
+    function renderSettingsCloud(body) {
+      body.innerHTML = `
+        <div class="p-3.5 rounded-xl border border-[#e5dccb] bg-white space-y-2.5">
+          <div class="text-xs font-bold text-[#3b2d23]">☁ Google Apps Script 실시간 동기화 (개인별 시트 연결)</div>
+          <p class="text-[11px] text-[#75685c]">다른 사람에게 공유할 때는 각자 자기 구글 스프레드시트의 웹 앱 URL을 입력해 독립적으로 사용합니다.</p>
+          <input id="cfgWebAppUrl" type="url" value="${escapeHtml(state.sync?.webAppUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-[#d8c7ad] text-xs" />
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btnSaveSyncUrl" type="button" class="px-3 py-1.5 rounded-lg bg-[#3b2d23] text-white text-xs font-bold">URL 저장 및 지금 업로드</button>
+            <button id="btnPullCloudNow" type="button" class="px-3 py-1.5 rounded-lg bg-[#f3ece0] hover:bg-[#e7dcc8] border border-[#d6c5ab] text-xs font-bold">⬇ 클라우드에서 불러오기</button>
+          </div>
+          ${state.sync?.lastSyncedAt ? `<p class="text-[11px] text-[#6b5a4b]">최근 동기화: ${escapeHtml(state.sync.lastSyncedAt)}</p>` : ''}
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-[#e5dccb] bg-white space-y-2.5">
+          <div class="text-xs font-bold text-[#3b2d23]">💾 JSON 백업 · 복원 · 공유용 빈 템플릿 내보내기</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg bg-[#f5efe4] hover:bg-[#eadcc6] border border-[#d6c4a8] text-xs font-semibold">⬇ 내 전체 데이터 백업(JSON)</button>
+            <label class="px-3 py-1.5 rounded-lg bg-[#f5efe4] hover:bg-[#eadcc6] border border-[#d6c4a8] text-xs font-semibold cursor-pointer">
+              ⬆ JSON 백업 불러오기
+              <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="btnExportEmptyTemplate" type="button" class="px-3 py-1.5 rounded-lg bg-[#eef6ee] hover:bg-[#dfeedf] border border-[#b7d6b8] text-[#27522b] text-xs font-bold">
+              🎁 공유용 빈 템플릿 내보내기
+            </button>
+          </div>
+          <p class="text-[11px] text-[#75685c]"><strong>공유용 빈 템플릿 내보내기:</strong> 개인 일정·메모·할 일·클라우드 URL은 비우고, 5일 순환·빨간날 규칙·기본 템플릿 뼈대만 JSON으로 내려받습니다.</p>
+        </div>
+      `;
+
+      document.getElementById('btnSaveSyncUrl').onclick = () => {
+        state.sync.webAppUrl = (document.getElementById('cfgWebAppUrl').value || '').trim();
+        persistState({ syncCloud: true });
+        showToast('웹 앱 URL이 저장되었습니다.', 'success');
+      };
+
+      document.getElementById('btnPullCloudNow').onclick = () => {
+        state.sync.webAppUrl = (document.getElementById('cfgWebAppUrl').value || '').trim();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        pullFromCloud();
+      };
+
+      document.getElementById('btnExportJson').onclick = () => {
+        downloadJsonFile(state, `planner_backup_${formatDateKey(new Date())}.json`);
+        showToast('전체 데이터 JSON 백업 파일을 다운로드했습니다.', 'success');
+      };
+
+      document.getElementById('inputImportJson').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            persistState({ recordSnapshot: true });
+            state = { ...createInitialState(), ...parsed };
+            persistState({ syncCloud: true });
+            renderAll();
+            renderSettingsCloud(body);
+            showToast('JSON 백업을 성공적으로 불러왔습니다!', 'success');
+          } catch (err) {
+            showToast('올바른 JSON 파일이 아닙니다.', 'error');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      };
+
+      document.getElementById('btnExportEmptyTemplate').onclick = () => {
+        const cleanTemplate = {
+          appName: '교대근무 다이어리 플래너',
+          cycleOrder: [...(state.cycleOrder || DEFAULT_FIVE_CYCLE)],
+          dayShifts: {},
+          dayData: {},
+          anniversaries: (state.anniversaries || []).filter((a) => a.isHolidayRule),
+          customHolidays: {},
+          templates: JSON.parse(JSON.stringify(state.templates || createDefaultTemplates())),
+          sync: { webAppUrl: '', lastSyncedAt: '' }
+        };
+        downloadJsonFile(cleanTemplate, `planner_shared_template_${formatDateKey(new Date())}.json`);
+        showToast('개인 기록을 비운 공유용 빈 템플릿을 내보냈습니다!', 'success');
+      };
+    }
+
+    function downloadJsonFile(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 모달 / 토스트 / 유틸리티
+    // =========================================================================
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colorMap = {
+        success: 'bg-[#2f5d38] text-white border-[#23472a]',
+        warn: 'bg-[#9a5b34] text-white border-[#7b4626]',
+        error: 'bg-[#b91c1c] text-white border-[#991b1b]',
+        info: 'bg-[#3b2d23] text-white border-[#261c15]'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-lg pointer-events-auto ${colorMap[type] || colorMap.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 이벤트 바인딩 및 초기 실행
+    // =========================================================================
+    document.getElementById('btnPrevMonth').onclick = () => {
+      viewMonth--;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+      }
+      renderAll();
+    };
+
+    document.getElementById('btnNextMonth').onclick = () => {
+      viewMonth++;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+      }
+      renderAll();
+    };
+
+    document.getElementById('selectYear').onchange = (e) => {
+      viewYear = Number(e.target.value);
+      renderAll();
+    };
+
+    document.getElementById('btnGoToday').onclick = () => {
+      const now = new Date();
+      selectedDateKey = formatDateKey(now);
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      renderAll();
+    };
+
+    document.getElementById('btnApply5Cycle').onclick = applyFiveCycleFromSelectedDate;
+
+    document.getElementById('btnClearDayShifts').onclick = () => {
+      persistState({ recordSnapshot: true });
+      const prev = getDayShiftInfo(selectedDateKey);
+      state.dayShifts[selectedDateKey] = { ...prev, shifts: [], vacationMode: false };
+      resetDaySchedulesFromTemplate(selectedDateKey, [], false, prev.includeDailyOnVacation);
+      persistState({ syncCloud: true });
+      renderAll();
+      showToast('선택한 날짜의 근무를 비웠습니다.', 'info');
+    };
+
+    document.getElementById('btnOpenSearch').onclick = openSearchModal;
+    document.getElementById('btnRunSearch').onclick = runSearch;
+    document.getElementById('searchKeywordInput').onkeydown = (e) => {
+      if (e.key === 'Enter') runSearch();
+    };
+
+    document.getElementById('btnUndoSnapshot').onclick = undoLastSnapshot;
+    document.getElementById('btnOpenSettings').onclick = () => openSettingsModal('general');
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.onclick = () => closeModal(btn.getAttribute('data-close-modal'));
+    });
+
+    document.querySelectorAll('.stab-btn').forEach((btn) => {
+      btn.onclick = () => {
+        activeSettingsTab = btn.getAttribute('data-stab');
+        renderSettingsTab();
+      };
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      if (state.sync?.webAppUrl) {
+        updateSyncBadge('클라우드 연결됨');
+      }
+    });
+  </script>
+</body>
+</html>
