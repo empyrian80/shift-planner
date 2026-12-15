@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>빅대디 다이어리 플래너 (5교대)</title>
+<title>교대근무 다이어리 플래너 (5교대)</title>
 <style>
   :root {
     --bg: #f4efe6;
@@ -30,6 +30,7 @@
     background: var(--bg);
     color: var(--ink);
     line-height: 1.45;
+    font-size: 15px;
   }
   .topbar {
     position: sticky;
@@ -37,7 +38,7 @@
     z-index: 30;
     background: #ede4d3;
     border-bottom: 1px solid var(--line);
-    padding: 10px 16px;
+    padding: 12px 24px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -47,29 +48,29 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
   .badge-5 {
     background: var(--accent);
     color: #fff;
     font-weight: 800;
-    padding: 6px 10px;
+    padding: 7px 12px;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: 15px;
   }
   .brand-title {
     font-weight: 800;
-    font-size: 18px;
+    font-size: 20px;
   }
   .brand-sub {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
   }
   .sync-pill {
-    font-size: 11px;
+    font-size: 12px;
     background: #e5dcc9;
     color: var(--muted);
-    padding: 3px 8px;
+    padding: 3px 10px;
     border-radius: 999px;
     margin-left: 6px;
   }
@@ -85,8 +86,8 @@
     background: var(--paper);
     color: var(--ink);
     border-radius: 10px;
-    padding: 7px 12px;
-    font-size: 13px;
+    padding: 8px 14px;
+    font-size: 14px;
     font-weight: 600;
     transition: 0.15s;
   }
@@ -109,26 +110,27 @@
   }
 
   .notebook {
-    max-width: 1440px;
+    width: 100%;
+    max-width: 100%;
     margin: 16px auto;
-    padding: 0 12px 36px;
+    padding: 0 24px 36px;
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    gap: 14px;
+    grid-template-columns: 1.08fr 1fr;
+    gap: 18px;
     position: relative;
   }
   @media (max-width: 1024px) {
-    .notebook { grid-template-columns: 1fr; }
+    .notebook { grid-template-columns: 1fr; padding: 0 12px 28px; }
   }
   .page {
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
-    padding: 16px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     position: relative;
   }
 
@@ -142,34 +144,34 @@
   .cal-nav {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
   .cal-nav select {
-    padding: 6px 8px;
+    padding: 7px 10px;
     border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--paper-2);
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
   }
   .cal-month-label {
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 800;
     margin: 0 4px;
   }
   .selected-date-pill {
     background: var(--paper-2);
     border: 1px solid var(--line);
-    padding: 6px 12px;
+    padding: 7px 14px;
     border-radius: 10px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 15px;
   }
   .dday-bar {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     background: var(--paper-2);
-    padding: 7px 10px;
+    padding: 8px 12px;
     border-radius: 10px;
     border: 1px dashed var(--line);
     display: flex;
@@ -180,7 +182,7 @@
   .dday-chip {
     background: #fff;
     border: 1px solid var(--line);
-    padding: 2px 8px;
+    padding: 3px 10px;
     border-radius: 999px;
     font-weight: 600;
     color: var(--ink);
@@ -196,8 +198,8 @@
   .cal-dow {
     background: var(--paper-2);
     text-align: center;
-    padding: 7px 4px;
-    font-size: 12px;
+    padding: 9px 4px;
+    font-size: 13px;
     font-weight: 700;
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
@@ -205,11 +207,11 @@
   .cal-dow.sun { color: var(--red); }
   .cal-dow.sat { color: var(--blue); }
   .cal-cell {
-    min-height: 92px;
+    min-height: 112px;
     background: #fffdf9;
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
-    padding: 5px 6px;
+    padding: 7px 8px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -231,21 +233,21 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 2px;
+    gap: 3px;
   }
   .day-num {
     font-weight: 800;
-    font-size: 14px;
+    font-size: 16px;
   }
   .day-num.red { color: var(--red); }
   .day-num.sat { color: var(--blue); }
   .shift-badge {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 999px;
     white-space: nowrap;
-    max-width: 68px;
+    max-width: 78px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -259,11 +261,11 @@
   .s-복수 { background: #e2f2ee; color: #195e55; }
 
   .cell-bottom {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--muted);
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
   }
   .holiday-tag {
     color: var(--red);
@@ -279,36 +281,50 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .extra-cal-tag {
+    color: #1f5c3a;
+    background: #eaf5ee;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .extra-cal-tag.done {
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
 
   .shift-panel {
     background: var(--paper-2);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 12px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
   .shift-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
   }
   .shift-label-title {
     font-weight: 800;
-    font-size: 13px;
+    font-size: 14px;
     margin-right: 4px;
   }
   .chk-chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     background: #fff;
     border: 1px solid var(--line);
-    padding: 5px 9px;
+    padding: 6px 11px;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     user-select: none;
@@ -332,7 +348,7 @@
   .bookmark-rail {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
     padding-top: 24px;
     margin-left: -1px;
     z-index: 5;
@@ -343,12 +359,12 @@
     border: 1px solid var(--line);
     border-left: none;
     border-radius: 0 10px 10px 0;
-    padding: 10px 8px;
-    font-size: 12px;
+    padding: 12px 10px;
+    font-size: 13px;
     font-weight: 800;
     color: var(--muted);
     text-align: center;
-    min-width: 58px;
+    min-width: 64px;
     box-shadow: 2px 3px 6px rgba(0,0,0,0.06);
   }
   .bm-tab.active {
@@ -372,45 +388,45 @@
     justify-content: space-between;
     gap: 8px;
     border-bottom: 1px solid var(--line);
-    padding-bottom: 8px;
+    padding-bottom: 10px;
   }
   .sec-title {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 800;
   }
   .sec-sub {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
   }
   .progress-bar-box {
     background: var(--paper-2);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 8px 12px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
   }
   .item-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    max-height: 520px;
+    gap: 8px;
+    max-height: 620px;
     overflow-y: auto;
-    padding-right: 2px;
+    padding-right: 3px;
   }
   .item-card {
     background: #fffdf9;
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 9px 11px;
+    padding: 11px 13px;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     transition: 0.12s;
   }
   .item-card:hover { background: #f8f2e6; }
@@ -418,33 +434,33 @@
   .item-main {
     display: flex;
     align-items: flex-start;
-    gap: 9px;
+    gap: 10px;
     flex: 1;
     cursor: pointer;
   }
   .item-main input[type="checkbox"] {
     margin-top: 3px;
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     accent-color: var(--green);
   }
   .item-time {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     color: var(--accent);
     background: var(--accent-soft);
-    padding: 2px 7px;
+    padding: 3px 8px;
     border-radius: 6px;
     white-space: nowrap;
   }
   .item-text-wrap { flex: 1; }
   .item-title {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
   }
   .item-card.done .item-title { text-decoration: line-through; }
   .item-note {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     margin-top: 2px;
   }
@@ -457,8 +473,8 @@
     display: flex;
   }
   .icon-btn {
-    padding: 4px 7px;
-    font-size: 12px;
+    padding: 5px 8px;
+    font-size: 13px;
     border-radius: 7px;
   }
 
@@ -466,20 +482,20 @@
     background: #fff6e5;
     border: 1px solid #e6c88a;
     color: #704908;
-    padding: 8px 11px;
+    padding: 9px 12px;
     border-radius: 10px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
   }
 
   .memo-box textarea {
     width: 100%;
-    min-height: 74px;
+    min-height: 84px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 9px;
+    padding: 10px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     background: #fffdf9;
     resize: vertical;
   }
@@ -500,10 +516,10 @@
     border: 1px solid var(--line);
     border-radius: 16px;
     width: 100%;
-    max-width: 820px;
+    max-width: 860px;
     max-height: 88vh;
     overflow-y: auto;
-    padding: 18px;
+    padding: 20px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     display: flex;
     flex-direction: column;
@@ -530,27 +546,27 @@
     background: #fffdf9;
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 12px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
   }
   input[type="text"], input[type="date"], input[type="time"], select {
-    padding: 7px 9px;
+    padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: 8px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     background: #fff;
   }
   table.stats-tbl {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 14px;
   }
   table.stats-tbl th, table.stats-tbl td {
     border: 1px solid var(--line);
-    padding: 7px 8px;
+    padding: 9px 10px;
     text-align: center;
   }
   table.stats-tbl th { background: var(--paper-2); }
@@ -620,7 +636,7 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <div class="modal-head">
-      <strong style="font-size:16px;">⚙ 플래너 환경설정 · 템플릿 · 빨간날 · 클라우드</strong>
+      <strong style="font-size:17px;">⚙ 플래너 환경설정 · 템플릿 · 빨간날 · 클라우드</strong>
       <button onclick="closeModal('settingsModal')">✕ 닫기</button>
     </div>
     <div class="tabs-bar" id="settingsTabs">
@@ -636,7 +652,7 @@
 <div class="modal-backdrop" id="searchModal">
   <div class="modal">
     <div class="modal-head">
-      <strong style="font-size:16px;">🔍 통합 검색 (일일계획 · 업무체크 · 기타일정 · 메모)</strong>
+      <strong style="font-size:17px;">🔍 통합 검색 (일일계획 · 업무체크 · 기타일정 · 메모)</strong>
       <button onclick="closeModal('searchModal')">✕ 닫기</button>
     </div>
     <div style="display:flex;gap:8px;">
@@ -653,7 +669,6 @@ const SNAPSHOT_KEY = "shift_planner_v3_snapshot";
 
 const SHIFT_OPTIONS = ["오전", "오후", "야간1", "야간2", "오전일부", "오후일부", "휴일"];
 
-// 시간 문자열 파싱 및 자동 시간순 정렬 헬퍼
 function parseStartMinutes(timeStr, shiftName) {
   if (!timeStr) return 99999;
   const m = String(timeStr).match(/(\d{1,2})\s*[:시]\s*(\d{1,2})?/);
@@ -661,8 +676,6 @@ function parseStartMinutes(timeStr, shiftName) {
   let hh = parseInt(m[1], 10);
   let mm = m[2] ? parseInt(m[2], 10) : 0;
   let total = hh * 60 + mm;
-
-  // 야간1·야간2 교대근무 흐름 반영 (당일 12:00~23:59 먼저, 익일 00:00~11:59 이어서 배치)
   if (shiftName === "야간1" || shiftName === "야간2") {
     if (hh < 12) total += 24 * 60;
   }
@@ -1038,6 +1051,7 @@ function renderCalendar() {
     const rec = getDayRecord(dateStr);
     const md = dateStr.slice(5);
     const annivs = (state.anniversaries || []).filter(a => a.md === md);
+    const customEvs = rec.custom_events || [];
 
     const cell = document.createElement("div");
     cell.className = "cal-cell" + (dateStr === selectedDate ? " selected" : "") + (dateStr === todayStr ? " today" : "");
@@ -1065,6 +1079,11 @@ function renderCalendar() {
     const allItems = dItems.concat(wItems);
     const doneCnt = allItems.filter(it => rec.checked_ids.includes(it.id)).length;
 
+    const extraHtml = customEvs.map(ev => {
+      const tPrefix = (ev.start_str && ev.start_str !== "00:00") ? `${ev.start_str} ` : "";
+      return `<div class="extra-cal-tag ${ev.checked ? "done" : ""}">• ${tPrefix}${ev.title}</div>`;
+    }).join("");
+
     cell.innerHTML = `
       <div class="cell-top">
         <span class="day-num ${isRed ? "red" : isSat ? "sat" : ""}">${d}</span>
@@ -1073,6 +1092,7 @@ function renderCalendar() {
       <div class="cell-bottom">
         ${hol ? `<div class="holiday-tag">${hol}</div>` : ""}
         ${annivs.map(a => `<div class="anniv-tag">★ ${a.title}</div>`).join("")}
+        ${extraHtml}
         ${allItems.length ? `<div>일일 ${doneCnt}/${allItems.length}</div>` : ""}
       </div>
     `;
@@ -1197,7 +1217,7 @@ function renderRightPage() {
           : `<div class="card-box">지정된 일일 계획 항목이 없습니다. 왼쪽에서 근무를 선택하거나 항목을 추가해 주세요.</div>`}
       </div>
       <div class="memo-box">
-        <div style="font-weight:800;font-size:13px;margin-bottom:4px;">📝 ${selectedDate} 날짜 메모</div>
+        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">📝 ${selectedDate} 날짜 메모</div>
         <textarea placeholder="특이사항, 인수인계 메모, 개인 기록..." onchange="updateDayMemo(this.value)">${rec.memo || ""}</textarea>
       </div>
     `;
@@ -1245,8 +1265,8 @@ function renderRightPage() {
             <div style="flex:1;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span class="item-time">${it.time || "시간미정"}</span>
-                <span style="font-size:11px;color:var(--muted);">[${it.src}]</span>
-                <strong style="font-size:14px;">${it.title}</strong>
+                <span style="font-size:12px;color:var(--muted);">[${it.src}]</span>
+                <strong style="font-size:15px;">${it.title}</strong>
               </div>
               ${it.note ? `<div class="item-note">${it.note}</div>` : ""}
             </div>
@@ -1275,14 +1295,14 @@ function renderRightPage() {
       <div class="sec-header">
         <div>
           <div class="sec-title">📌 기타 일정 · 오늘 할 일(To-Do)</div>
-          <div class="sec-sub">${selectedDate} 개별 일정과 시간 미지정 할 일을 관리합니다.</div>
+          <div class="sec-sub">${selectedDate} 개별 일정(달력에 표시됨)과 시간 미지정 할 일을 관리합니다.</div>
         </div>
         <button class="green" onclick="addCustomEvent()">+ 기타 일정 추가</button>
       </div>
       <div class="card-box">
         <strong>📅 ${selectedDate} 개별 일정</strong>
         ${evs.length ? evs.map((ev, idx) => `
-          <div class="item-card">
+          <div class="item-card ${ev.checked ? "done" : ""}">
             <div class="item-main" onclick="toggleCustomEvent(${idx})">
               <input type="checkbox" ${ev.checked ? "checked" : ""} />
               <div>
@@ -1454,7 +1474,7 @@ function playBeep(type) {
 function addCustomEvent() {
   const title = prompt("기타 일정 제목:", "");
   if (!title) return;
-  const start_str = prompt("시간 (예: 18:30):", "09:00") || "09:00";
+  const start_str = prompt("시간 (예: 18:30, 종일이면 00:00):", "00:00") || "00:00";
   const note = prompt("메모/장소:", "") || "";
   saveSnapshot();
   getDayRecord(selectedDate).custom_events.push({ id: "ev_" + Date.now(), title, start_str, note, checked: false });
@@ -1465,13 +1485,13 @@ function toggleCustomEvent(idx) {
   saveSnapshot();
   const rec = getDayRecord(selectedDate);
   rec.custom_events[idx].checked = !rec.custom_events[idx].checked;
-  saveState(); renderRightPage();
+  saveState(); renderAll();
 }
 
 function deleteCustomEvent(idx) {
   saveSnapshot();
   getDayRecord(selectedDate).custom_events.splice(idx, 1);
-  saveState(); renderRightPage();
+  saveState(); renderAll();
 }
 
 function addTodo() {
@@ -1528,7 +1548,7 @@ function renderStatsView(box) {
     </div>
     <div class="progress-bar-box">
       <span>월간 전체 달성률: ${doneItems} / ${totalItems}건</span>
-      <span style="font-size:16px;color:var(--green);">${rate}%</span>
+      <span style="font-size:17px;color:var(--green);">${rate}%</span>
     </div>
     <table class="stats-tbl">
       <thead><tr><th>오전</th><th>오후</th><th>야간1</th><th>야간2</th><th>휴일</th><th>휴가</th></tr></thead>
