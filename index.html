@@ -90,8 +90,8 @@
     background: var(--paper);
     color: var(--ink);
     border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 14px;
+    padding: 8px 13px;
+    font-size: 13px;
     font-weight: 600;
     transition: 0.15s;
   }
@@ -139,6 +139,7 @@
     position: relative;
   }
 
+  /* Left Calendar & View Switcher */
   .cal-header {
     display: flex;
     flex-wrap: wrap;
@@ -149,28 +150,47 @@
   .cal-nav {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
   }
   .cal-nav select {
-    padding: 7px 10px;
+    padding: 7px 9px;
     border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--paper-2);
     font-weight: 700;
-    font-size: 16px;
+    font-size: 15px;
   }
   .cal-month-label {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 800;
     margin: 0 4px;
+  }
+  .view-switch {
+    display: inline-flex;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .view-switch button {
+    border: none;
+    border-radius: 0;
+    padding: 6px 12px;
+    font-size: 13px;
+    background: transparent;
+  }
+  .view-switch button.active {
+    background: var(--accent);
+    color: #fff;
   }
   .selected-date-pill {
     background: var(--paper-2);
     border: 1px solid var(--line);
-    padding: 7px 14px;
+    padding: 6px 12px;
     border-radius: 10px;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 14px;
   }
   .dday-bar {
     font-size: 13px;
@@ -301,6 +321,37 @@
     opacity: 0.65;
   }
 
+  /* Week & Day Views */
+  .week-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .week-row {
+    background: #fffdf9;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .week-row.selected {
+    background: #efe3ce;
+    border: 2px solid var(--accent);
+  }
+  .day-focus-card {
+    background: #fffdf9;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
   .shift-panel {
     background: var(--paper-2);
     border: 1px solid var(--line);
@@ -341,6 +392,7 @@
   }
   .chk-chip input { margin: 0; accent-color: var(--accent); }
 
+  /* Right Panel & Quote Banner */
   .right-wrap {
     display: flex;
     gap: 0;
@@ -349,6 +401,27 @@
   .right-page {
     flex: 1;
     min-width: 0;
+  }
+  .quote-banner {
+    background: linear-gradient(135deg, #f5ecdc 0%, #ede0c9 100%);
+    border: 1px solid #d7c5a6;
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .quote-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #3a2b1a;
+    font-style: italic;
+  }
+  .quote-author {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
   }
   .bookmark-rail {
     display: flex;
@@ -364,8 +437,8 @@
     border: 1px solid var(--line);
     border-left: none;
     border-radius: 0 10px 10px 0;
-    padding: 12px 10px;
-    font-size: 13px;
+    padding: 11px 9px;
+    font-size: 12.5px;
     font-weight: 800;
     color: var(--muted);
     text-align: center;
@@ -415,11 +488,24 @@
     font-size: 14px;
     font-weight: 700;
   }
+  .move-banner {
+    background: #2b241c;
+    color: #fcf9f2;
+    border-radius: 10px;
+    padding: 9px 13px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
   .item-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 620px;
+    max-height: 520px;
     overflow-y: auto;
     padding-right: 3px;
   }
@@ -433,9 +519,21 @@
     justify-content: space-between;
     gap: 10px;
     transition: 0.12s;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .item-card:hover { background: #f8f2e6; }
   .item-card.done { opacity: 0.62; background: #f3eee3; }
+  .item-card.moving-active {
+    background: #fff5d6;
+    border: 2px solid #c98218;
+    box-shadow: 0 6px 18px rgba(168, 100, 22, 0.22);
+    opacity: 1;
+  }
+  .item-card.moving-target {
+    border-style: dashed;
+    cursor: pointer;
+  }
   .item-main {
     display: flex;
     align-items: flex-start;
@@ -472,8 +570,10 @@
   .item-actions {
     display: none;
     gap: 4px;
+    flex-wrap: wrap;
   }
   .item-card.selected-row .item-actions,
+  .item-card.moving-active .item-actions,
   .item-card:hover .item-actions {
     display: flex;
   }
@@ -493,11 +593,20 @@
     font-weight: 700;
   }
 
+  .memo-box {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
   .memo-box textarea {
     width: 100%;
-    min-height: 84px;
+    min-height: 82px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 9px;
     padding: 10px;
     font-family: inherit;
     font-size: 14px;
@@ -505,7 +614,6 @@
     resize: vertical;
   }
 
-  /* Active Alarm / Notification Overlay Banner */
   .alarm-toast {
     position: fixed;
     top: 16px;
@@ -587,7 +695,7 @@
     flex-direction: column;
     gap: 9px;
   }
-  input[type="text"], input[type="date"], input[type="time"], select {
+  input[type="text"], input[type="number"], input[type="date"], input[type="time"], select {
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -628,6 +736,7 @@
     </div>
   </div>
   <div class="top-actions">
+    <button onclick="copyMonthlyScheduleText()" title="이번 달 근무표를 카톡에 붙여넣기 좋게 복사">📋 근무표 복사</button>
     <button id="notifPermBtn" onclick="requestNotifPermission()">🔔 알림 권한 허용</button>
     <button onclick="openSearchModal()">🔍 검색</button>
     <button onclick="undoSnapshot()">↩ 되돌리기</button>
@@ -639,17 +748,24 @@
   <div class="page">
     <div class="cal-header">
       <div class="cal-nav">
-        <button onclick="changeMonth(-1)">◀ 이전 달</button>
+        <button onclick="navigateCal(-1)">◀ 이전</button>
         <select id="yearSelect" onchange="jumpYearMonth()"></select>
         <span class="cal-month-label" id="monthLabel">12월</span>
-        <button onclick="changeMonth(1)">다음 달 ▶</button>
+        <button onclick="navigateCal(1)">다음 ▶</button>
         <button onclick="goToday()">오늘</button>
       </div>
-      <div class="selected-date-pill" id="selectedDatePill">2026-12-15 (화)</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div class="view-switch">
+          <button id="vBtnMonth" class="active" onclick="setCalView('month')">월</button>
+          <button id="vBtnWeek" onclick="setCalView('week')">주</button>
+          <button id="vBtnDay" onclick="setCalView('day')">일</button>
+        </div>
+        <div class="selected-date-pill" id="selectedDatePill">2026-12-15 (화)</div>
+      </div>
     </div>
 
     <div class="dday-bar" id="ddayBar"></div>
-    <div class="cal-grid" id="calGrid"></div>
+    <div id="calendarViewContainer"></div>
 
     <div class="shift-panel">
       <div class="shift-row">
@@ -674,7 +790,10 @@
   </div>
 
   <div class="right-wrap">
-    <div class="page right-page" id="rightContent"></div>
+    <div class="page right-page">
+      <div class="quote-banner" id="quoteBanner"></div>
+      <div id="rightContent" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
     <div class="bookmark-rail" id="bookmarkRail"></div>
   </div>
 </div>
@@ -686,9 +805,10 @@
       <button onclick="closeModal('settingsModal')">✕ 닫기</button>
     </div>
     <div class="tabs-bar" id="settingsTabs">
-      <button class="tab-btn active" onclick="switchSettingsTab('cycle', this)">기본 · 순환설정</button>
+      <button class="tab-btn active" onclick="switchSettingsTab('cycle', this)">기본 · 순환 · 연차</button>
       <button class="tab-btn" onclick="switchSettingsTab('templates', this)">기본 템플릿 편집</button>
       <button class="tab-btn" onclick="switchSettingsTab('holidays', this)">빨간날 · 임시휴일</button>
+      <button class="tab-btn" onclick="switchSettingsTab('quotes', this)">명언 · 글귀 관리</button>
       <button class="tab-btn" onclick="switchSettingsTab('cloud', this)">클라우드 · 백업 · 공유</button>
     </div>
     <div id="settingsBody"></div>
@@ -698,11 +818,11 @@
 <div class="modal-backdrop" id="searchModal">
   <div class="modal">
     <div class="modal-head">
-      <strong style="font-size:17px;">🔍 통합 검색 (일일계획 · 업무체크 · 기타일정 · 메모)</strong>
+      <strong style="font-size:17px;">🔍 통합 검색 (일일계획 · 업무체크 · 특이사항 · 일기 · 기타일정)</strong>
       <button onclick="closeModal('searchModal')">✕ 닫기</button>
     </div>
     <div style="display:flex;gap:8px;">
-      <input type="text" id="searchInput" placeholder="검색어 입력 (예: 피크값, 수영, 소윤, EOCS, 크로샷...)" style="flex:1;" oninput="runSearch()" />
+      <input type="text" id="searchInput" placeholder="검색어 입력 (예: 피크값, 수영, 소윤, EOCS, 특이사항...)" style="flex:1;" oninput="runSearch()" />
       <button class="primary" onclick="runSearch()">검색</button>
     </div>
     <div id="searchResults" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
@@ -713,8 +833,9 @@
 const STORAGE_KEY = "shift_planner_v3_full";
 const SNAPSHOT_KEY = "shift_planner_v3_snapshot";
 const SHIFT_OPTIONS = ["오전", "오후", "야간1", "야간2", "오전일부", "오후일부", "휴일"];
+const EMBEDDED_DAY_SHIFTS = {"2026-12-14": {"target_date": "2026-12-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-01": {"target_date": "2026-12-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-02": {"target_date": "2026-12-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-03": {"target_date": "2026-12-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-04": {"target_date": "2026-12-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-05": {"target_date": "2026-12-05", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-06": {"target_date": "2026-12-06", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-07": {"target_date": "2026-12-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-08": {"target_date": "2026-12-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-09": {"target_date": "2026-12-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-10": {"target_date": "2026-12-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-11": {"target_date": "2026-12-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-12": {"target_date": "2026-12-12", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-13": {"target_date": "2026-12-13", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-15": {"target_date": "2026-12-15", "shift_type": "오전", "shifts": ["오전"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-16": {"target_date": "2026-12-16", "shift_type": "야간1", "shifts": ["야간1"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-17": {"target_date": "2026-12-17", "shift_type": "야간2", "shifts": ["야간2"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-18": {"target_date": "2026-12-18", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-19": {"target_date": "2026-12-19", "shift_type": "오전", "shifts": ["오전", "오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-20": {"target_date": "2026-12-20", "shift_type": "오전", "shifts": ["오전"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-21": {"target_date": "2026-12-21", "shift_type": "야간1", "shifts": ["야간1"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-22": {"target_date": "2026-12-22", "shift_type": "야간2", "shifts": ["야간2"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-23": {"target_date": "2026-12-23", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-24": {"target_date": "2026-12-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-25": {"target_date": "2026-12-25", "shift_type": "오전", "shifts": ["오전"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-26": {"target_date": "2026-12-26", "shift_type": "야간1", "shifts": ["야간1"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-27": {"target_date": "2026-12-27", "shift_type": "야간2", "shifts": ["야간2"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-28": {"target_date": "2026-12-28", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-29": {"target_date": "2026-12-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": true, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [{"id": "ev_1797257595739", "title": "휴가", "category": "기타", "start_str": "00:00", "end_str": "23:59", "alarm_type": "알람", "checked": false, "is_custom": true}], "checked_ids": [], "memo": ""}, "2026-12-30": {"target_date": "2026-12-30", "shift_type": "오전", "shifts": ["오전"], "is_vacation": true, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-12-31": {"target_date": "2026-12-31", "shift_type": "야간1", "shifts": ["야간1"], "is_vacation": true, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-01": {"target_date": "2026-01-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-02": {"target_date": "2026-01-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-03": {"target_date": "2026-01-03", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-04": {"target_date": "2026-01-04", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-05": {"target_date": "2026-01-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-06": {"target_date": "2026-01-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-07": {"target_date": "2026-01-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-08": {"target_date": "2026-01-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-09": {"target_date": "2026-01-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-10": {"target_date": "2026-01-10", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-11": {"target_date": "2026-01-11", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-12": {"target_date": "2026-01-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-13": {"target_date": "2026-01-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-14": {"target_date": "2026-01-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-15": {"target_date": "2026-01-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-16": {"target_date": "2026-01-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-17": {"target_date": "2026-01-17", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-18": {"target_date": "2026-01-18", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-19": {"target_date": "2026-01-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-20": {"target_date": "2026-01-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-21": {"target_date": "2026-01-21", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-22": {"target_date": "2026-01-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-23": {"target_date": "2026-01-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-24": {"target_date": "2026-01-24", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-25": {"target_date": "2026-01-25", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-26": {"target_date": "2026-01-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-27": {"target_date": "2026-01-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-28": {"target_date": "2026-01-28", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-29": {"target_date": "2026-01-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-30": {"target_date": "2026-01-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-01-31": {"target_date": "2026-01-31", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-01": {"target_date": "2026-02-01", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-02": {"target_date": "2026-02-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-03": {"target_date": "2026-02-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-04": {"target_date": "2026-02-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-05": {"target_date": "2026-02-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-06": {"target_date": "2026-02-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-07": {"target_date": "2026-02-07", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-08": {"target_date": "2026-02-08", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-09": {"target_date": "2026-02-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-10": {"target_date": "2026-02-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-11": {"target_date": "2026-02-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-12": {"target_date": "2026-02-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-13": {"target_date": "2026-02-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-14": {"target_date": "2026-02-14", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-15": {"target_date": "2026-02-15", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-16": {"target_date": "2026-02-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-17": {"target_date": "2026-02-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-18": {"target_date": "2026-02-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-19": {"target_date": "2026-02-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-20": {"target_date": "2026-02-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-21": {"target_date": "2026-02-21", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-22": {"target_date": "2026-02-22", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-23": {"target_date": "2026-02-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-24": {"target_date": "2026-02-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-25": {"target_date": "2026-02-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-26": {"target_date": "2026-02-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-27": {"target_date": "2026-02-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-02-28": {"target_date": "2026-02-28", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-01": {"target_date": "2026-03-01", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-02": {"target_date": "2026-03-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-03": {"target_date": "2026-03-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-04": {"target_date": "2026-03-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-05": {"target_date": "2026-03-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-06": {"target_date": "2026-03-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-07": {"target_date": "2026-03-07", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-08": {"target_date": "2026-03-08", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-09": {"target_date": "2026-03-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-10": {"target_date": "2026-03-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-11": {"target_date": "2026-03-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-12": {"target_date": "2026-03-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-13": {"target_date": "2026-03-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-14": {"target_date": "2026-03-14", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-15": {"target_date": "2026-03-15", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-16": {"target_date": "2026-03-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-17": {"target_date": "2026-03-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-18": {"target_date": "2026-03-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-19": {"target_date": "2026-03-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-20": {"target_date": "2026-03-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-21": {"target_date": "2026-03-21", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-22": {"target_date": "2026-03-22", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-23": {"target_date": "2026-03-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-24": {"target_date": "2026-03-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-25": {"target_date": "2026-03-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-26": {"target_date": "2026-03-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-27": {"target_date": "2026-03-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-28": {"target_date": "2026-03-28", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-29": {"target_date": "2026-03-29", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-30": {"target_date": "2026-03-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-03-31": {"target_date": "2026-03-31", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-01": {"target_date": "2026-04-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-02": {"target_date": "2026-04-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-03": {"target_date": "2026-04-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-04": {"target_date": "2026-04-04", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-05": {"target_date": "2026-04-05", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-06": {"target_date": "2026-04-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-07": {"target_date": "2026-04-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-08": {"target_date": "2026-04-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-09": {"target_date": "2026-04-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-10": {"target_date": "2026-04-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-11": {"target_date": "2026-04-11", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-12": {"target_date": "2026-04-12", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-13": {"target_date": "2026-04-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-14": {"target_date": "2026-04-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-15": {"target_date": "2026-04-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-16": {"target_date": "2026-04-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-17": {"target_date": "2026-04-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-18": {"target_date": "2026-04-18", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-19": {"target_date": "2026-04-19", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-20": {"target_date": "2026-04-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-21": {"target_date": "2026-04-21", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-22": {"target_date": "2026-04-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-23": {"target_date": "2026-04-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-24": {"target_date": "2026-04-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-25": {"target_date": "2026-04-25", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-26": {"target_date": "2026-04-26", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-27": {"target_date": "2026-04-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-28": {"target_date": "2026-04-28", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-29": {"target_date": "2026-04-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-04-30": {"target_date": "2026-04-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-01": {"target_date": "2026-05-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-02": {"target_date": "2026-05-02", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-03": {"target_date": "2026-05-03", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-04": {"target_date": "2026-05-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-05": {"target_date": "2026-05-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-06": {"target_date": "2026-05-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-07": {"target_date": "2026-05-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-08": {"target_date": "2026-05-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-09": {"target_date": "2026-05-09", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-10": {"target_date": "2026-05-10", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-11": {"target_date": "2026-05-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-12": {"target_date": "2026-05-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-13": {"target_date": "2026-05-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-14": {"target_date": "2026-05-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-15": {"target_date": "2026-05-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-16": {"target_date": "2026-05-16", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-17": {"target_date": "2026-05-17", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-18": {"target_date": "2026-05-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-19": {"target_date": "2026-05-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-20": {"target_date": "2026-05-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-21": {"target_date": "2026-05-21", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-22": {"target_date": "2026-05-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-23": {"target_date": "2026-05-23", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-24": {"target_date": "2026-05-24", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-25": {"target_date": "2026-05-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-26": {"target_date": "2026-05-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-27": {"target_date": "2026-05-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-28": {"target_date": "2026-05-28", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-29": {"target_date": "2026-05-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-30": {"target_date": "2026-05-30", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-05-31": {"target_date": "2026-05-31", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-01": {"target_date": "2026-06-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-02": {"target_date": "2026-06-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-03": {"target_date": "2026-06-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-04": {"target_date": "2026-06-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-05": {"target_date": "2026-06-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-06": {"target_date": "2026-06-06", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-07": {"target_date": "2026-06-07", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-08": {"target_date": "2026-06-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-09": {"target_date": "2026-06-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-10": {"target_date": "2026-06-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-11": {"target_date": "2026-06-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-12": {"target_date": "2026-06-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-13": {"target_date": "2026-06-13", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-14": {"target_date": "2026-06-14", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-15": {"target_date": "2026-06-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-16": {"target_date": "2026-06-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-17": {"target_date": "2026-06-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-18": {"target_date": "2026-06-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-19": {"target_date": "2026-06-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-20": {"target_date": "2026-06-20", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-21": {"target_date": "2026-06-21", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-22": {"target_date": "2026-06-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-23": {"target_date": "2026-06-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-24": {"target_date": "2026-06-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-25": {"target_date": "2026-06-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-26": {"target_date": "2026-06-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-27": {"target_date": "2026-06-27", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-28": {"target_date": "2026-06-28", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-29": {"target_date": "2026-06-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-06-30": {"target_date": "2026-06-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-01": {"target_date": "2026-07-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-02": {"target_date": "2026-07-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-03": {"target_date": "2026-07-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-04": {"target_date": "2026-07-04", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-05": {"target_date": "2026-07-05", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-06": {"target_date": "2026-07-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-07": {"target_date": "2026-07-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-08": {"target_date": "2026-07-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-09": {"target_date": "2026-07-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-10": {"target_date": "2026-07-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-11": {"target_date": "2026-07-11", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-12": {"target_date": "2026-07-12", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-13": {"target_date": "2026-07-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-14": {"target_date": "2026-07-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-15": {"target_date": "2026-07-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-16": {"target_date": "2026-07-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-17": {"target_date": "2026-07-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-18": {"target_date": "2026-07-18", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-19": {"target_date": "2026-07-19", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-20": {"target_date": "2026-07-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-21": {"target_date": "2026-07-21", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-22": {"target_date": "2026-07-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-23": {"target_date": "2026-07-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-24": {"target_date": "2026-07-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-25": {"target_date": "2026-07-25", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-26": {"target_date": "2026-07-26", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-27": {"target_date": "2026-07-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-28": {"target_date": "2026-07-28", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-29": {"target_date": "2026-07-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-30": {"target_date": "2026-07-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-07-31": {"target_date": "2026-07-31", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-01": {"target_date": "2026-08-01", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-02": {"target_date": "2026-08-02", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-03": {"target_date": "2026-08-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-04": {"target_date": "2026-08-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-05": {"target_date": "2026-08-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-06": {"target_date": "2026-08-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-07": {"target_date": "2026-08-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-08": {"target_date": "2026-08-08", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-09": {"target_date": "2026-08-09", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-10": {"target_date": "2026-08-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-11": {"target_date": "2026-08-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-12": {"target_date": "2026-08-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-13": {"target_date": "2026-08-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-14": {"target_date": "2026-08-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-15": {"target_date": "2026-08-15", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-16": {"target_date": "2026-08-16", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-17": {"target_date": "2026-08-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-18": {"target_date": "2026-08-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-19": {"target_date": "2026-08-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-20": {"target_date": "2026-08-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-21": {"target_date": "2026-08-21", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-22": {"target_date": "2026-08-22", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-23": {"target_date": "2026-08-23", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-24": {"target_date": "2026-08-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-25": {"target_date": "2026-08-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-26": {"target_date": "2026-08-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-27": {"target_date": "2026-08-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-28": {"target_date": "2026-08-28", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-29": {"target_date": "2026-08-29", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-30": {"target_date": "2026-08-30", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-08-31": {"target_date": "2026-08-31", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-01": {"target_date": "2026-09-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-02": {"target_date": "2026-09-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-03": {"target_date": "2026-09-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-04": {"target_date": "2026-09-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-05": {"target_date": "2026-09-05", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-06": {"target_date": "2026-09-06", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-07": {"target_date": "2026-09-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-08": {"target_date": "2026-09-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-09": {"target_date": "2026-09-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-10": {"target_date": "2026-09-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-11": {"target_date": "2026-09-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-12": {"target_date": "2026-09-12", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-13": {"target_date": "2026-09-13", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-14": {"target_date": "2026-09-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-15": {"target_date": "2026-09-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-16": {"target_date": "2026-09-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-17": {"target_date": "2026-09-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-18": {"target_date": "2026-09-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-19": {"target_date": "2026-09-19", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-20": {"target_date": "2026-09-20", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-21": {"target_date": "2026-09-21", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-22": {"target_date": "2026-09-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-23": {"target_date": "2026-09-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-24": {"target_date": "2026-09-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-25": {"target_date": "2026-09-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-26": {"target_date": "2026-09-26", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-27": {"target_date": "2026-09-27", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-28": {"target_date": "2026-09-28", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-29": {"target_date": "2026-09-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-09-30": {"target_date": "2026-09-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-01": {"target_date": "2026-10-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-02": {"target_date": "2026-10-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-03": {"target_date": "2026-10-03", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-04": {"target_date": "2026-10-04", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-05": {"target_date": "2026-10-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-06": {"target_date": "2026-10-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-07": {"target_date": "2026-10-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-08": {"target_date": "2026-10-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-09": {"target_date": "2026-10-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-10": {"target_date": "2026-10-10", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-11": {"target_date": "2026-10-11", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-12": {"target_date": "2026-10-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-13": {"target_date": "2026-10-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-14": {"target_date": "2026-10-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-15": {"target_date": "2026-10-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-16": {"target_date": "2026-10-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-17": {"target_date": "2026-10-17", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-18": {"target_date": "2026-10-18", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-19": {"target_date": "2026-10-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-20": {"target_date": "2026-10-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-21": {"target_date": "2026-10-21", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-22": {"target_date": "2026-10-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-23": {"target_date": "2026-10-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-24": {"target_date": "2026-10-24", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-25": {"target_date": "2026-10-25", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-26": {"target_date": "2026-10-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-27": {"target_date": "2026-10-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-28": {"target_date": "2026-10-28", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-29": {"target_date": "2026-10-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-30": {"target_date": "2026-10-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-10-31": {"target_date": "2026-10-31", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-01": {"target_date": "2026-11-01", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-02": {"target_date": "2026-11-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-03": {"target_date": "2026-11-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-04": {"target_date": "2026-11-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-05": {"target_date": "2026-11-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-06": {"target_date": "2026-11-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-07": {"target_date": "2026-11-07", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-08": {"target_date": "2026-11-08", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-09": {"target_date": "2026-11-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-10": {"target_date": "2026-11-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-11": {"target_date": "2026-11-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-12": {"target_date": "2026-11-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-13": {"target_date": "2026-11-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-14": {"target_date": "2026-11-14", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-15": {"target_date": "2026-11-15", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-16": {"target_date": "2026-11-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-17": {"target_date": "2026-11-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-18": {"target_date": "2026-11-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-19": {"target_date": "2026-11-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-20": {"target_date": "2026-11-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-21": {"target_date": "2026-11-21", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-22": {"target_date": "2026-11-22", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-23": {"target_date": "2026-11-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-24": {"target_date": "2026-11-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-25": {"target_date": "2026-11-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-26": {"target_date": "2026-11-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-27": {"target_date": "2026-11-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-28": {"target_date": "2026-11-28", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-29": {"target_date": "2026-11-29", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2026-11-30": {"target_date": "2026-11-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-14": {"target_date": "2025-12-14", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-01": {"target_date": "2025-12-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-02": {"target_date": "2025-12-02", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-03": {"target_date": "2025-12-03", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-04": {"target_date": "2025-12-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-05": {"target_date": "2025-12-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-06": {"target_date": "2025-12-06", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-07": {"target_date": "2025-12-07", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-08": {"target_date": "2025-12-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-09": {"target_date": "2025-12-09", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-10": {"target_date": "2025-12-10", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-11": {"target_date": "2025-12-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-12": {"target_date": "2025-12-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-13": {"target_date": "2025-12-13", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-15": {"target_date": "2025-12-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-16": {"target_date": "2025-12-16", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-17": {"target_date": "2025-12-17", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-18": {"target_date": "2025-12-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-19": {"target_date": "2025-12-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-20": {"target_date": "2025-12-20", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-21": {"target_date": "2025-12-21", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-22": {"target_date": "2025-12-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-23": {"target_date": "2025-12-23", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-24": {"target_date": "2025-12-24", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-25": {"target_date": "2025-12-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-26": {"target_date": "2025-12-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-27": {"target_date": "2025-12-27", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-28": {"target_date": "2025-12-28", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-29": {"target_date": "2025-12-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-30": {"target_date": "2025-12-30", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2025-12-31": {"target_date": "2025-12-31", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-01": {"target_date": "2027-01-01", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-02": {"target_date": "2027-01-02", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-03": {"target_date": "2027-01-03", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-04": {"target_date": "2027-01-04", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-05": {"target_date": "2027-01-05", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-06": {"target_date": "2027-01-06", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-07": {"target_date": "2027-01-07", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-08": {"target_date": "2027-01-08", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-09": {"target_date": "2027-01-09", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-10": {"target_date": "2027-01-10", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-11": {"target_date": "2027-01-11", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-12": {"target_date": "2027-01-12", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-13": {"target_date": "2027-01-13", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-14": {"target_date": "2027-01-14", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-15": {"target_date": "2027-01-15", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-16": {"target_date": "2027-01-16", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-17": {"target_date": "2027-01-17", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-18": {"target_date": "2027-01-18", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-19": {"target_date": "2027-01-19", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-20": {"target_date": "2027-01-20", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-21": {"target_date": "2027-01-21", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-22": {"target_date": "2027-01-22", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-23": {"target_date": "2027-01-23", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-24": {"target_date": "2027-01-24", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-25": {"target_date": "2027-01-25", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-26": {"target_date": "2027-01-26", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-27": {"target_date": "2027-01-27", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-28": {"target_date": "2027-01-28", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-29": {"target_date": "2027-01-29", "shift_type": "오후", "shifts": ["오후"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-30": {"target_date": "2027-01-30", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}, "2027-01-31": {"target_date": "2027-01-31", "shift_type": "휴일", "shifts": ["휴일"], "is_vacation": false, "include_daily_on_vacation": true, "overlap_mode": "full_cancel", "custom_events": [], "checked_ids": [], "memo": ""}};
 
-// PWA Manifest 동적 등록 (홈 화면에 추가 시 앱 아이콘/전체화면 실행 지원)
+// PWA Manifest 동적 등록
 (function setupPwaManifest() {
   try {
     const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#3d2e1e"/><text x="96" y="118" font-size="82" font-weight="bold" fill="#fcf9f2" text-anchor="middle" font-family="sans-serif">5교</text></svg>`;
@@ -733,8 +854,40 @@ const SHIFT_OPTIONS = ["오전", "오후", "야간1", "야간2", "오전일부",
   } catch (e) {}
 })();
 
-// 음력(MM-DD) -> 해당 양력 연도의 양력 날짜 문자열(YYYY-MM-DD) 자동 변환기
+// 기본 명언/좋은 글귀 모음
+const DEFAULT_QUOTES = [
+  { text: "작은 습관이 쌓여 인생의 방향을 바꾼다. 오늘 지킨 한 줄의 체크가 내일의 안전이 된다.", author: "오늘의 다이어리" },
+  { text: "꾸준함은 재능을 이기고, 세심한 확인은 큰 사고를 막는다.", author: "현장 수칙" },
+  { text: "천 리 길도 한 걸음부터 시작된다.", author: "노자" },
+  { text: "완벽함보다 중요한 것은 매일 조금씩 앞으로 나아가는 것이다.", author: "오늘의 글귀" },
+  { text: "우리가 반복적으로 하는 행동이 바로 우리 자신을 만든다.", author: "아리스토텔레스" },
+  { text: "가장 어두운 밤도 결국 끝나고 해는 다시 떠오른다.", author: "빅토르 위고" },
+  { text: "오늘 할 수 있는 일에 최선을 다하면 내일은 한 걸음 더 가벼워진다.", author: "오늘의 다이어리" },
+  { text: "준비된 사람에게 기회는 우연이 아니라 필연으로 찾아온다.", author: "루이 파스퇴르" },
+  { text: "몸을 움직이는 시간은 결코 배신하지 않는다. 물살을 가르는 만큼 마음도 단단해진다.", author: "수영 노트" },
+  { text: "기록하는 사람은 흔들리지 않는다. 적은 것은 반드시 이루어진다.", author: "다이어리 격언" },
+  { text: "성공은 매일 반복한 작은 노력들의 합계다.", author: "로버트 콜리어" },
+  { text: "지금 이 순간의 집중이 가장 확실한 미래 투자다.", author: "오늘의 글귀" },
+  { text: "건강한 체력이 뒷받침될 때 일도 공부도 끝까지 완주할 수 있다.", author: "생활 수칙" },
+  { text: "위기는 평소 당연하게 여기던 기본을 한 번 더 점검할 때 비켜간다.", author: "안전 격언" }
+];
+
+// ==========================================
+// 전 연도 음력 변환기 & 자동 음력 공휴일/대체공휴일 계산기
+// ==========================================
 const lunarCache = {};
+const yearHolidayMapCache = {};
+
+function fmtDate(dt) {
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+function addDays(dateStr, days) {
+  const dt = new Date(`${dateStr}T00:00:00`);
+  dt.setDate(dt.getDate() + days);
+  return fmtDate(dt);
+}
+
 function getLunarMonthDay(solarDate) {
   try {
     const fmt = new Intl.DateTimeFormat("ko-KR-u-ca-chinese", { month: "numeric", day: "numeric" });
@@ -754,11 +907,9 @@ function getLunarMonthDay(solarDate) {
 function lunarToSolarInYear(solarYear, lunarMd) {
   const key = `${solarYear}_${lunarMd}`;
   if (key in lunarCache) return lunarCache[key];
-  // 해당 양력 연도 1월 1일 ~ 다음해 2월 15일 범위 탐색
   const start = new Date(solarYear, 0, 1);
-  const end = new Date(solarYear + 1, 1, 15);
+  const end = new Date(solarYear, 11, 31);
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    if (d.getFullYear() !== solarYear) continue;
     if (getLunarMonthDay(d) === lunarMd) {
       const res = fmtDate(d);
       lunarCache[key] = res;
@@ -770,27 +921,102 @@ function lunarToSolarInYear(solarYear, lunarMd) {
 }
 
 function resolveAnniversaryDateForYear(an, year) {
-  if (an.calendar === "lunar") {
-    return lunarToSolarInYear(year, an.md);
-  }
+  if (an.calendar === "lunar") return lunarToSolarInYear(year, an.md);
   return `${year}-${an.md}`;
 }
 
-function parseStartMinutes(timeStr, shiftName) {
-  if (!timeStr) return 99999;
-  const m = String(timeStr).match(/(\d{1,2})\s*[:시]\s*(\d{1,2})?/);
-  if (!m) return 99999;
-  let hh = parseInt(m[1], 10);
-  let mm = m[2] ? parseInt(m[2], 10) : 0;
-  let total = hh * 60 + mm;
-  if (shiftName === "야간1" || shiftName === "야간2") {
-    if (hh < 12) total += 24 * 60;
+function buildAutoHolidaysForYear(year) {
+  if (yearHolidayMapCache[year]) return yearHolidayMapCache[year];
+  const map = {};
+
+  const fixed = {
+    "01-01": "신정",
+    "03-01": "삼일절",
+    "05-01": "근로자의 날",
+    "05-05": "어린이날",
+    "05-21": "회사 창립기념일",
+    "06-06": "현충일",
+    "08-15": "광복절",
+    "10-03": "개천절",
+    "10-09": "한글날",
+    "11-01": "노조 창립기념일",
+    "12-25": "성탄절"
+  };
+
+  for (const [md, name] of Object.entries(fixed)) {
+    map[`${year}-${md}`] = name;
   }
-  return total;
+
+  // 음력 설날(01-01) -> 전날(설 연휴), 당일(설날), 다음날(설 연휴)
+  const seollal = lunarToSolarInYear(year, "01-01");
+  if (seollal) {
+    map[addDays(seollal, -1)] = "설날 연휴";
+    map[seollal] = "설날";
+    map[addDays(seollal, 1)] = "설날 연휴";
+  }
+
+  // 음력 부처님오신날(04-08)
+  const buddha = lunarToSolarInYear(year, "04-08");
+  if (buddha) {
+    map[buddha] = map[buddha] ? `${map[buddha]}·부처님오신날` : "부처님오신날";
+  }
+
+  // 음력 추석(08-15) -> 전날(추석 연휴), 당일(추석), 다음날(추석 연휴)
+  const chuseok = lunarToSolarInYear(year, "08-15");
+  if (chuseok) {
+    map[addDays(chuseok, -1)] = "추석 연휴";
+    map[chuseok] = "추석";
+    map[addDays(chuseok, 1)] = "추석 연휴";
+  }
+
+  // 대체공휴일 자동 계산
+  // 1) 설날 연휴(3일) / 추석 연휴(3일) 중 일요일이 포함되면 연휴 다음 첫 평일 대체공휴일
+  for (const [center, label] of [[seollal, "설날 대체공휴일"], [chuseok, "추석 대체공휴일"]]) {
+    if (!center) continue;
+    const trio = [addDays(center, -1), center, addDays(center, 1)];
+    const hasSunday = trio.some(ds => new Date(`${ds}T00:00:00`).getDay() === 0);
+    if (hasSunday) {
+      let cand = addDays(center, 2);
+      while (new Date(`${cand}T00:00:00`).getDay() === 0 || new Date(`${cand}T00:00:00`).getDay() === 6 || map[cand]) {
+        cand = addDays(cand, 1);
+      }
+      map[cand] = label;
+    }
+  }
+
+  // 2) 삼일절, 어린이날, 부처님오신날, 광복절, 개천절, 한글날, 성탄절 + 회사창립기념일(5/21), 노조창립기념일(11/1) 주말 대체공휴일
+  const subTargets = [
+    [`${year}-03-01`, "삼일절 대체공휴일"],
+    [`${year}-05-05`, "어린이날 대체공휴일"],
+    [buddha, "부처님오신날 대체공휴일"],
+    [`${year}-05-21`, "회사 창립기념일 대체휴일"],
+    [`${year}-08-15`, "광복절 대체공휴일"],
+    [`${year}-10-03`, "개천절 대체공휴일"],
+    [`${year}-10-09`, "한글날 대체공휴일"],
+    [`${year}-11-01`, "노조 창립기념일 대체휴일"],
+    [`${year}-12-25`, "성탄절 대체공휴일"]
+  ];
+  for (const [ds, label] of subTargets) {
+    if (!ds) continue;
+    const dow = new Date(`${ds}T00:00:00`).getDay();
+    if (dow === 0 || dow === 6) {
+      let cand = addDays(ds, 1);
+      while (new Date(`${cand}T00:00:00`).getDay() === 0 || new Date(`${cand}T00:00:00`).getDay() === 6 || map[cand]) {
+        cand = addDays(cand, 1);
+      }
+      map[cand] = label;
+    }
+  }
+
+  yearHolidayMapCache[year] = map;
+  return map;
 }
 
-function sortItemsByTime(items, shiftName) {
-  return [...items].sort((a, b) => parseStartMinutes(a.time, shiftName) - parseStartMinutes(b.time, shiftName));
+function getHolidayName(dateStr) {
+  if (state.customHolidays && state.customHolidays[dateStr]) return state.customHolidays[dateStr];
+  const y = parseInt(dateStr.slice(0, 4), 10);
+  const yearMap = buildAutoHolidaysForYear(y);
+  return yearMap[dateStr] || "";
 }
 
 function getOriginalTemplates() {
@@ -945,7 +1171,8 @@ function getDefaultState() {
   return {
     appName: "교대근무 다이어리 플래너",
     cycleOrder: ["오후", "오전", "야간1", "야간2", "휴일"],
-    dayShifts: {},
+    annualLeaveTotal: 20,
+    dayShifts: EMBEDDED_DAY_SHIFTS || {},
     dayData: {},
     todos: [],
     anniversaries: [
@@ -953,6 +1180,7 @@ function getDefaultState() {
       { id: "an_2", title: "노조 창립기념일", md: "11-01", calendar: "solar", is_dday: false }
     ],
     customHolidays: {},
+    customQuotes: [],
     templates: getOriginalTemplates(),
     syncUrl: ""
   };
@@ -961,12 +1189,15 @@ function getDefaultState() {
 let state = loadState();
 let viewYear = 2026;
 let viewMonth = 12;
-let selectedDate = "2026-12-15";
-let activeTab = "daily";
+let selectedDate = "2026-12-16";
+let calViewMode = "month"; // month | week | day
+let activeTab = "daily"; // daily | work | work2 | alarms | extra | diary | stats
 let selectedRowId = null;
+let movingState = null;
 let settingsSubTab = "cycle";
 let tplEditMode = "work";
 let tplEditShift = "오전";
+let quoteOffset = 0;
 
 function loadState() {
   try {
@@ -1000,6 +1231,7 @@ function undoSnapshot() {
   if (!snap) { alert("되돌릴 직전 스냅샷이 없습니다."); return; }
   if (!confirm("직전 작업 상태로 되돌리시겠습니까?")) return;
   state = JSON.parse(snap);
+  movingState = null;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   renderAll();
   alert("직전 상태로 복구되었습니다.");
@@ -1008,41 +1240,6 @@ function undoSnapshot() {
 function updateSyncPill(txt) {
   const el = document.getElementById("syncStatus");
   if (el) el.textContent = txt;
-}
-
-function getHolidayName(dateStr) {
-  if (state.customHolidays && state.customHolidays[dateStr]) return state.customHolidays[dateStr];
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const md = `${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-  const fixed = {
-    "01-01": "신정", "03-01": "삼일절", "05-01": "근로자의 날", "05-05": "어린이날",
-    "05-21": "회사 창립기념일", "06-06": "현충일", "08-15": "광복절",
-    "10-03": "개천절", "10-09": "한글날", "11-01": "노조 창립기념일", "12-25": "성탄절"
-  };
-  if (fixed[md]) return fixed[md];
-  const y2026 = {
-    "2026-02-16": "설날 연휴", "2026-02-17": "설날", "2026-02-18": "설날 연휴",
-    "2026-03-02": "삼일절 대체공휴일", "2026-05-24": "부처님오신날", "2026-05-25": "부처님오신날 대체공휴일",
-    "2026-08-17": "광복절 대체공휴일", "2026-09-24": "추석 연휴", "2026-09-25": "추석",
-    "2026-09-26": "추석 연휴", "2026-10-05": "개천절 대체공휴일"
-  };
-  if (y2026[dateStr]) return y2026[dateStr];
-  for (const [baseMd, label] of [["05-21", "회사 창립기념일 대체휴일"], ["11-01", "노조 창립기념일 대체휴일"]]) {
-    const baseDate = new Date(`${y}-${baseMd}T00:00:00`);
-    const dow = baseDate.getDay();
-    if (dow === 6) {
-      const sub = new Date(baseDate); sub.setDate(sub.getDate() + 2);
-      if (fmtDate(sub) === dateStr) return label;
-    } else if (dow === 0) {
-      const sub = new Date(baseDate); sub.setDate(sub.getDate() + 1);
-      if (fmtDate(sub) === dateStr) return label;
-    }
-  }
-  return "";
-}
-
-function fmtDate(dt) {
-  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
 }
 
 function getDayRecord(dateStr) {
@@ -1055,37 +1252,153 @@ function getDayRecord(dateStr) {
       checked_ids: legacy && Array.isArray(legacy.checked_ids) ? [...legacy.checked_ids] : [],
       custom_events: legacy && Array.isArray(legacy.custom_events) ? [...legacy.custom_events] : [],
       memo: legacy ? (legacy.memo || "") : "",
+      work_memo: "",
+      work_memo2: "",
+      diary: "",
+      mood: "😊 보통",
+      sleep_hours: "",
+      overtime_hours: 0,
+      is_substitute: false,
       daily_overrides: null,
       work_overrides: {}
     };
   }
-  return state.dayData[dateStr];
+  const r = state.dayData[dateStr];
+  if (r.work_memo === undefined) r.work_memo = "";
+  if (r.work_memo2 === undefined) r.work_memo2 = "";
+  if (r.diary === undefined) r.diary = "";
+  if (r.mood === undefined) r.mood = "😊 보통";
+  if (r.sleep_hours === undefined) r.sleep_hours = "";
+  if (r.overtime_hours === undefined) r.overtime_hours = 0;
+  if (r.is_substitute === undefined) r.is_substitute = false;
+  return r;
 }
 
 function getEffectiveDailyItems(dateStr) {
   const rec = getDayRecord(dateStr);
   const primary = rec.shifts[0];
-  if (rec.daily_overrides) return sortItemsByTime(rec.daily_overrides, primary);
+  if (rec.daily_overrides) return rec.daily_overrides;
   if (rec.is_vacation && !rec.include_daily_on_vacation) return [];
   if (!primary) return [];
-  return sortItemsByTime(JSON.parse(JSON.stringify(state.templates.daily[primary] || [])), primary);
+  return JSON.parse(JSON.stringify(state.templates.daily[primary] || []));
 }
 
 function getEffectiveWorkItems(dateStr, shiftName) {
   const rec = getDayRecord(dateStr);
   if (rec.is_vacation || !shiftName) return [];
   if (rec.work_overrides && rec.work_overrides[shiftName]) {
-    return sortItemsByTime(rec.work_overrides[shiftName], shiftName);
+    return rec.work_overrides[shiftName];
   }
-  return sortItemsByTime(JSON.parse(JSON.stringify(state.templates.work[shiftName] || [])), shiftName);
+  return JSON.parse(JSON.stringify(state.templates.work[shiftName] || []));
+}
+
+// ==========================================
+// 길게 누르기(Long Press) 위치 이동 로직
+// ==========================================
+let pressTimer = null;
+let pressStartPos = { x: 0, y: 0 };
+let didLongPress = false;
+
+function startRowPress(e, scope, kind, shiftName, idx) {
+  if (e.target.closest("input") || e.target.closest("button")) return;
+  didLongPress = false;
+  const pt = e.touches ? e.touches[0] : e;
+  pressStartPos = { x: pt.clientX, y: pt.clientY };
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(() => {
+    didLongPress = true;
+    if (navigator.vibrate) navigator.vibrate(45);
+    movingState = { scope, kind, shift: shiftName || "", idx };
+    if (scope === "day") renderRightPage();
+    else renderSettingsBody();
+  }, 450);
+}
+
+function moveRowPress(e) {
+  if (!pressTimer) return;
+  const pt = e.touches ? e.touches[0] : e;
+  if (Math.abs(pt.clientX - pressStartPos.x) > 10 || Math.abs(pt.clientY - pressStartPos.y) > 10) {
+    clearTimeout(pressTimer);
+    pressTimer = null;
+  }
+}
+
+function cancelRowPress() {
+  clearTimeout(pressTimer);
+  pressTimer = null;
+}
+
+function moveItemStep(delta) {
+  if (!movingState) return;
+  const { scope, kind, shift, idx } = movingState;
+  if (scope === "day") {
+    const rec = getDayRecord(selectedDate);
+    let list = kind === "daily" ? getEffectiveDailyItems(selectedDate) : getEffectiveWorkItems(selectedDate, shift);
+    const targetIdx = idx + delta;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    saveSnapshot();
+    const [moved] = list.splice(idx, 1);
+    list.splice(targetIdx, 0, moved);
+    if (kind === "daily") rec.daily_overrides = list;
+    else rec.work_overrides[shift] = list;
+    movingState.idx = targetIdx;
+    saveState();
+    renderRightPage();
+  } else if (scope === "tpl") {
+    const list = state.templates[tplEditMode][tplEditShift];
+    const targetIdx = idx + delta;
+    if (!list || targetIdx < 0 || targetIdx >= list.length) return;
+    saveSnapshot();
+    const [moved] = list.splice(idx, 1);
+    list.splice(targetIdx, 0, moved);
+    movingState.idx = targetIdx;
+    saveState();
+    renderAll();
+    renderSettingsBody();
+  }
+}
+
+function moveItemToIndex(targetIdx) {
+  if (!movingState) return;
+  const { scope, kind, shift, idx } = movingState;
+  if (idx === targetIdx) return;
+  if (scope === "day") {
+    const rec = getDayRecord(selectedDate);
+    let list = kind === "daily" ? getEffectiveDailyItems(selectedDate) : getEffectiveWorkItems(selectedDate, shift);
+    saveSnapshot();
+    const [moved] = list.splice(idx, 1);
+    list.splice(targetIdx, 0, moved);
+    if (kind === "daily") rec.daily_overrides = list;
+    else rec.work_overrides[shift] = list;
+    movingState.idx = targetIdx;
+    saveState();
+    renderRightPage();
+  } else if (scope === "tpl") {
+    const list = state.templates[tplEditMode][tplEditShift];
+    saveSnapshot();
+    const [moved] = list.splice(idx, 1);
+    list.splice(targetIdx, 0, moved);
+    movingState.idx = targetIdx;
+    saveState();
+    renderAll();
+    renderSettingsBody();
+  }
+}
+
+function stopMovingMode() {
+  const prevScope = movingState ? movingState.scope : null;
+  movingState = null;
+  if (prevScope === "day") renderRightPage();
+  else if (prevScope === "tpl") renderSettingsBody();
 }
 
 function renderAll() {
   renderTopSummary();
   renderYearSelect();
   renderDdayBar();
-  renderCalendar();
+  renderCalendarArea();
   renderShiftControls();
+  renderQuoteBanner();
   renderBookmarkRail();
   renderRightPage();
   updateNotifPermButton();
@@ -1093,8 +1406,7 @@ function renderAll() {
 
 function renderTopSummary() {
   const todayStr = fmtDate(new Date());
-  const tom = new Date(); tom.setDate(tom.getDate() + 1);
-  const tomStr = fmtDate(tom);
+  const tomStr = addDays(todayStr, 1);
   const tRec = getDayRecord(todayStr);
   const nRec = getDayRecord(tomStr);
   const tLabel = tRec.is_vacation ? "휴가" : (tRec.shifts.join("+") || "미지정");
@@ -1106,7 +1418,7 @@ function renderTopSummary() {
 function renderYearSelect() {
   const sel = document.getElementById("yearSelect");
   sel.innerHTML = "";
-  for (let y = 2025; y <= 2030; y++) {
+  for (let y = 2025; y <= 2032; y++) {
     const opt = document.createElement("option");
     opt.value = y; opt.textContent = `${y}년`;
     if (y === viewYear) opt.selected = true;
@@ -1141,22 +1453,35 @@ function renderDdayBar() {
   bar.innerHTML = chips.length ? chips.join("") : "60일 이내 예정된 기념일·D-Day가 없습니다. (설정에서 양력·음력 추가 가능)";
 }
 
-function renderCalendar() {
-  const grid = document.getElementById("calGrid");
-  grid.innerHTML = "";
-  const dows = ["일", "월", "화", "수", "목", "금", "토"];
-  dows.forEach((d, idx) => {
-    const div = document.createElement("div");
-    div.className = "cal-dow" + (idx === 0 ? " sun" : idx === 6 ? " sat" : "");
-    div.textContent = d;
-    grid.appendChild(div);
-  });
+function setCalView(mode) {
+  calViewMode = mode;
+  document.getElementById("vBtnMonth").classList.toggle("active", mode === "month");
+  document.getElementById("vBtnWeek").classList.toggle("active", mode === "week");
+  document.getElementById("vBtnDay").classList.toggle("active", mode === "day");
+  renderCalendarArea();
+}
 
-  const firstDay = new Date(viewYear, viewMonth - 1, 1).getDay();
-  const lastDate = new Date(viewYear, viewMonth, 0).getDate();
-  const todayStr = fmtDate(new Date());
+function navigateCal(delta) {
+  if (calViewMode === "month") {
+    viewMonth += delta;
+    if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+    if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+    selectedDate = `${viewYear}-${String(viewMonth).padStart(2,"0")}-01`;
+  } else if (calViewMode === "week") {
+    selectedDate = addDays(selectedDate, delta * 7);
+    viewYear = parseInt(selectedDate.slice(0, 4), 10);
+    viewMonth = parseInt(selectedDate.slice(5, 7), 10);
+  } else {
+    selectedDate = addDays(selectedDate, delta);
+    viewYear = parseInt(selectedDate.slice(0, 4), 10);
+    viewMonth = parseInt(selectedDate.slice(5, 7), 10);
+  }
+  movingState = null;
+  renderAll();
+}
 
-  // 해당 연도의 양력/음력 기념일 미리 매핑
+function renderCalendarArea() {
+  const container = document.getElementById("calendarViewContainer");
   const yearAnnivMap = {};
   (state.anniversaries || []).forEach(an => {
     const resolved = resolveAnniversaryDateForYear(an, viewYear);
@@ -1166,64 +1491,151 @@ function renderCalendar() {
     }
   });
 
-  for (let i = 0; i < firstDay; i++) {
-    const empty = document.createElement("div");
-    empty.className = "cal-cell empty";
-    grid.appendChild(empty);
-  }
+  if (calViewMode === "month") {
+    const grid = document.createElement("div");
+    grid.className = "cal-grid";
+    const dows = ["일", "월", "화", "수", "목", "금", "토"];
+    dows.forEach((d, idx) => {
+      const div = document.createElement("div");
+      div.className = "cal-dow" + (idx === 0 ? " sun" : idx === 6 ? " sat" : "");
+      div.textContent = d;
+      grid.appendChild(div);
+    });
 
-  for (let d = 1; d <= lastDate; d++) {
-    const dateStr = `${viewYear}-${String(viewMonth).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-    const dow = new Date(viewYear, viewMonth - 1, d).getDay();
-    const hol = getHolidayName(dateStr);
-    const rec = getDayRecord(dateStr);
-    const annivs = yearAnnivMap[dateStr] || [];
-    const customEvs = rec.custom_events || [];
+    const firstDay = new Date(viewYear, viewMonth - 1, 1).getDay();
+    const lastDate = new Date(viewYear, viewMonth, 0).getDate();
+    const todayStr = fmtDate(new Date());
 
-    const cell = document.createElement("div");
-    cell.className = "cal-cell" + (dateStr === selectedDate ? " selected" : "") + (dateStr === todayStr ? " today" : "");
-    cell.onclick = () => {
-      selectedDate = dateStr;
-      selectedRowId = null;
-      if (activeTab === "work2" && rec.shifts.length < 2) activeTab = "work";
-      renderAll();
-    };
-
-    const isRed = (dow === 0) || !!hol;
-    const isSat = (dow === 6) && !hol;
-    let badgeHtml = "";
-    if (rec.is_vacation) {
-      badgeHtml = `<span class="shift-badge s-휴가">휴가</span>`;
-    } else if (rec.shifts.length === 1) {
-      const s = rec.shifts[0];
-      badgeHtml = `<span class="shift-badge s-${s}">${s}</span>`;
-    } else if (rec.shifts.length > 1) {
-      badgeHtml = `<span class="shift-badge s-복수">${rec.shifts.join("+")}</span>`;
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "cal-cell empty";
+      grid.appendChild(empty);
     }
 
-    const dItems = getEffectiveDailyItems(dateStr);
-    const wItems = rec.shifts.reduce((acc, s) => acc.concat(getEffectiveWorkItems(dateStr, s)), []);
-    const allItems = dItems.concat(wItems);
-    const doneCnt = allItems.filter(it => rec.checked_ids.includes(it.id)).length;
+    for (let d = 1; d <= lastDate; d++) {
+      const dateStr = `${viewYear}-${String(viewMonth).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+      const dow = new Date(viewYear, viewMonth - 1, d).getDay();
+      const hol = getHolidayName(dateStr);
+      const rec = getDayRecord(dateStr);
+      const annivs = yearAnnivMap[dateStr] || [];
+      const customEvs = rec.custom_events || [];
 
-    const extraHtml = customEvs.map(ev => {
-      const tPrefix = (ev.start_str && ev.start_str !== "00:00") ? `${ev.start_str} ` : "";
-      return `<div class="extra-cal-tag ${ev.checked ? "done" : ""}">• ${tPrefix}${ev.title}</div>`;
-    }).join("");
+      const cell = document.createElement("div");
+      cell.className = "cal-cell" + (dateStr === selectedDate ? " selected" : "") + (dateStr === todayStr ? " today" : "");
+      cell.onclick = () => {
+        selectedDate = dateStr;
+        selectedRowId = null;
+        movingState = null;
+        if (activeTab === "work2" && rec.shifts.length < 2) activeTab = "work";
+        renderAll();
+      };
 
-    cell.innerHTML = `
-      <div class="cell-top">
-        <span class="day-num ${isRed ? "red" : isSat ? "sat" : ""}">${d}</span>
-        ${badgeHtml}
-      </div>
-      <div class="cell-bottom">
-        ${hol ? `<div class="holiday-tag">${hol}</div>` : ""}
-        ${annivs.map(a => `<div class="anniv-tag">★ ${a.calendar === "lunar" ? "[음] " : ""}${a.title}</div>`).join("")}
-        ${extraHtml}
-        ${allItems.length ? `<div>일일 ${doneCnt}/${allItems.length}</div>` : ""}
+      const isRed = (dow === 0) || !!hol;
+      const isSat = (dow === 6) && !hol;
+      let badgeHtml = "";
+      if (rec.is_vacation) badgeHtml = `<span class="shift-badge s-휴가">휴가</span>`;
+      else if (rec.shifts.length === 1) badgeHtml = `<span class="shift-badge s-${rec.shifts[0]}">${rec.shifts[0]}</span>`;
+      else if (rec.shifts.length > 1) badgeHtml = `<span class="shift-badge s-복수">${rec.shifts.join("+")}</span>`;
+
+      const dItems = getEffectiveDailyItems(dateStr);
+      const wItems = rec.shifts.reduce((acc, s) => acc.concat(getEffectiveWorkItems(dateStr, s)), []);
+      const allItems = dItems.concat(wItems);
+      const doneCnt = allItems.filter(it => rec.checked_ids.includes(it.id)).length;
+
+      const extraHtml = customEvs.map(ev => {
+        const tPrefix = (ev.start_str && ev.start_str !== "00:00") ? `${ev.start_str} ` : "";
+        return `<div class="extra-cal-tag ${ev.checked ? "done" : ""}">• ${tPrefix}${ev.title}</div>`;
+      }).join("");
+
+      cell.innerHTML = `
+        <div class="cell-top">
+          <span class="day-num ${isRed ? "red" : isSat ? "sat" : ""}">${d}</span>
+          ${badgeHtml}
+        </div>
+        <div class="cell-bottom">
+          ${hol ? `<div class="holiday-tag">${hol}</div>` : ""}
+          ${annivs.map(a => `<div class="anniv-tag">★ ${a.calendar === "lunar" ? "[음] " : ""}${a.title}</div>`).join("")}
+          ${extraHtml}
+          ${allItems.length ? `<div>일일 ${doneCnt}/${allItems.length}${rec.work_memo ? " · ⚠" : ""}</div>` : (rec.work_memo ? `<div>⚠ 특이사항</div>` : "")}
+        </div>
+      `;
+      grid.appendChild(cell);
+    }
+    container.innerHTML = "";
+    container.appendChild(grid);
+
+  } else if (calViewMode === "week") {
+    const selDt = new Date(`${selectedDate}T00:00:00`);
+    const startOfWeek = new Date(selDt);
+    startOfWeek.setDate(selDt.getDate() - selDt.getDay());
+    const dows = ["일", "월", "화", "수", "목", "금", "토"];
+
+    let html = `<div class="week-list">`;
+    for (let i = 0; i < 7; i++) {
+      const cur = new Date(startOfWeek);
+      cur.setDate(startOfWeek.getDate() + i);
+      const ds = fmtDate(cur);
+      const hol = getHolidayName(ds);
+      const rec = getDayRecord(ds);
+      const annivs = yearAnnivMap[ds] || [];
+      const isRed = i === 0 || !!hol;
+      const shiftTxt = rec.is_vacation ? "휴가" : (rec.shifts.join("+") || "미지정");
+      const dItems = getEffectiveDailyItems(ds);
+      const wItems = rec.shifts.reduce((acc, s) => acc.concat(getEffectiveWorkItems(ds, s)), []);
+      const all = dItems.concat(wItems);
+      const done = all.filter(it => rec.checked_ids.includes(it.id)).length;
+
+      html += `
+        <div class="week-row ${ds === selectedDate ? "selected" : ""}" onclick="selectedDate='${ds}'; viewYear=${cur.getFullYear()}; viewMonth=${cur.getMonth()+1}; renderAll();">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong style="color:${isRed ? "var(--red)" : i===6 ? "var(--blue)" : "var(--ink)"};min-width:95px;">${ds.slice(5)} (${dows[i]})</strong>
+            <span class="shift-badge s-${rec.is_vacation ? "휴가" : (rec.shifts.length>1 ? "복수" : (rec.shifts[0]||""))}">${shiftTxt}</span>
+            ${hol ? `<span class="holiday-tag">${hol}</span>` : ""}
+            ${annivs.map(a => `<span class="anniv-tag">★ ${a.title}</span>`).join("")}
+            ${(rec.custom_events||[]).map(ev => `<span class="extra-cal-tag">• ${ev.title}</span>`).join("")}
+          </div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700;">
+            완료 ${done}/${all.length} ${rec.work_memo ? "· ⚠특이사항" : ""}
+          </div>
+        </div>
+      `;
+    }
+    html += `</div>`;
+    container.innerHTML = html;
+
+  } else {
+    const dt = new Date(`${selectedDate}T00:00:00`);
+    const dows = ["일", "월", "화", "수", "목", "금", "토"];
+    const hol = getHolidayName(selectedDate);
+    const lunarStr = getLunarMonthDay(dt);
+    const rec = getDayRecord(selectedDate);
+    const annivs = yearAnnivMap[selectedDate] || [];
+    const shiftTxt = rec.is_vacation ? "휴가" : (rec.shifts.join(" + ") || "근무 미지정");
+
+    container.innerHTML = `
+      <div class="day-focus-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <div style="font-size:22px;font-weight:800;">${selectedDate} (${dows[dt.getDay()]}요일)</div>
+            <div class="sec-sub">음력 ${lunarStr || "-"} ${hol ? `· <strong style="color:var(--red);">${hol}</strong>` : ""}</div>
+          </div>
+          <span class="shift-badge s-${rec.is_vacation ? "휴가" : (rec.shifts.length>1 ? "복수" : (rec.shifts[0]||""))}" style="font-size:14px;padding:5px 12px;">${shiftTxt}</span>
+        </div>
+        ${annivs.length ? `<div>${annivs.map(a => `<span class="dday-chip">★ ${a.calendar==="lunar"?"[음] ":""}${a.title}</span>`).join(" ")}</div>` : ""}
+        <div class="card-box">
+          <strong>📌 오늘의 기타 일정 (${(rec.custom_events||[]).length}건)</strong>
+          ${(rec.custom_events||[]).length ? rec.custom_events.map(ev => `<div>• ${ev.start_str || ""} ${ev.title}</div>`).join("") : `<div class="sec-sub">등록된 기타 일정 없음</div>`}
+        </div>
+        <div class="card-box">
+          <strong>⚠ 업무 특이사항 요약</strong>
+          <div style="white-space:pre-wrap;font-size:13.5px;">${rec.work_memo || "기록된 업무 특이사항이 없습니다."}</div>
+        </div>
+        <div class="card-box">
+          <strong>📖 오늘의 일기 요약</strong>
+          <div style="white-space:pre-wrap;font-size:13.5px;">${rec.diary || rec.memo || "작성된 일기·메모가 없습니다."}</div>
+        </div>
       </div>
     `;
-    grid.appendChild(cell);
   }
 }
 
@@ -1238,6 +1650,7 @@ function renderShiftControls() {
     lbl.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""} /> ${s}`;
     lbl.querySelector("input").onchange = (e) => {
       saveSnapshot();
+      movingState = null;
       if (e.target.checked) {
         if (!rec.shifts.includes(s)) rec.shifts.push(s);
       } else {
@@ -1271,6 +1684,7 @@ function toggleVacDaily() {
 }
 function clearDayShift() {
   saveSnapshot();
+  movingState = null;
   const rec = getDayRecord(selectedDate);
   rec.shifts = []; rec.is_vacation = false;
   if (activeTab === "work2") activeTab = "work";
@@ -1298,6 +1712,21 @@ function apply5DayCycle() {
   alert(`${selectedDate}부터 ${days}일간 5일 순환 근무가 반영되었습니다.`);
 }
 
+// 오늘의 명언 배너 렌더링
+function renderQuoteBanner() {
+  const pool = [...DEFAULT_QUOTES, ...(state.customQuotes || [])];
+  const dayNum = parseInt(selectedDate.replace(/-/g, ""), 10) || 1;
+  const idx = (dayNum + quoteOffset) % pool.length;
+  const q = pool[idx];
+  document.getElementById("quoteBanner").innerHTML = `
+    <div style="flex:1;">
+      <div class="quote-text">“${q.text}”</div>
+      <div class="quote-author">— ${q.author || "오늘의 글귀"}</div>
+    </div>
+    <button class="icon-btn" title="다른 글귀 보기" onclick="quoteOffset++; renderQuoteBanner();">↻</button>
+  `;
+}
+
 function renderBookmarkRail() {
   const rec = getDayRecord(selectedDate);
   const rail = document.getElementById("bookmarkRail");
@@ -1309,11 +1738,12 @@ function renderBookmarkRail() {
   tabs.push(
     { id: "alarms", label: "알림<br>알람" },
     { id: "extra", label: "기타<br>일정" },
+    { id: "diary", label: "일기<br>기록" },
     { id: "stats", label: "실적<br>대조표" }
   );
   rail.innerHTML = tabs.map(t => `
     <button class="bm-tab ${t.sub2 ? "bm-sub2" : ""} ${activeTab === t.id ? "active" : ""}"
-      onclick="activeTab='${t.id}'; selectedRowId=null; renderRightPage(); renderBookmarkRail();">
+      onclick="activeTab='${t.id}'; selectedRowId=null; movingState=null; renderRightPage(); renderBookmarkRail();">
       ${t.label}
     </button>
   `).join("");
@@ -1327,14 +1757,26 @@ function renderRightPage() {
   if (activeTab === "daily") {
     const items = getEffectiveDailyItems(selectedDate);
     const done = items.filter(it => rec.checked_ids.includes(it.id)).length;
+    const isMovingHere = movingState && movingState.scope === "day" && movingState.kind === "daily";
+
     box.innerHTML = `
       <div class="sec-header">
         <div>
           <div class="sec-title">일일 계획표 (${shiftLabel})</div>
-          <div class="sec-sub">줄을 클릭하면 연필(✎ 수정) · 휴지통(🗑 삭제)으로 해당 날짜만 부분 수정·삭제되며 시간순 자동 정렬됩니다.</div>
+          <div class="sec-sub">짧게 클릭: 수정·삭제 · <strong>길게 누르기(0.5초): 위치 이동</strong></div>
         </div>
         <button class="green" onclick="addDayItem('daily')">+ 항목 추가</button>
       </div>
+      ${isMovingHere ? `
+        <div class="move-banner">
+          <span>↕ 위치 이동 모드: [▲ 위로 / ▼ 아래로] 또는 대상 행 클릭</span>
+          <div style="display:flex;gap:6px;">
+            <button onclick="moveItemStep(-1)">▲ 위로</button>
+            <button onclick="moveItemStep(1)">▼ 아래로</button>
+            <button class="green" onclick="stopMovingMode()">✓ 이동 완료</button>
+          </div>
+        </div>
+      ` : ""}
       <div class="progress-bar-box">
         <span>달성 현황: ${done} / ${items.length} 완료</span>
         <span>${items.length ? Math.round((done / items.length) * 100) : 0}%</span>
@@ -1344,25 +1786,37 @@ function renderRightPage() {
           : `<div class="card-box">지정된 일일 계획 항목이 없습니다. 왼쪽에서 근무를 선택하거나 항목을 추가해 주세요.</div>`}
       </div>
       <div class="memo-box">
-        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">📝 ${selectedDate} 날짜 메모</div>
-        <textarea placeholder="특이사항, 인수인계 메모, 개인 기록..." onchange="updateDayMemo(this.value)">${rec.memo || ""}</textarea>
+        <div style="font-weight:800;font-size:14px;">📝 ${selectedDate} 일일 메모</div>
+        <textarea placeholder="개인 일과 메모, 오늘의 다짐 등..." onchange="updateDayMemo('memo', this.value)">${rec.memo || ""}</textarea>
       </div>
     `;
   } else if (activeTab === "work" || activeTab === "work2") {
     const shiftIdx = activeTab === "work2" ? 1 : 0;
+    const memoField = activeTab === "work2" ? "work_memo2" : "work_memo";
     const targetShift = rec.shifts[shiftIdx];
     const items = getEffectiveWorkItems(selectedDate, targetShift);
     const done = items.filter(it => rec.checked_ids.includes(it.id)).length;
     const isFirstOfMonth = selectedDate.endsWith("-01") && targetShift === "오전";
+    const isMovingHere = movingState && movingState.scope === "day" && movingState.kind === "work" && movingState.shift === targetShift;
 
     box.innerHTML = `
       <div class="sec-header">
         <div>
           <div class="sec-title">업무 체크${activeTab === "work2" ? " 2" : ""} (${targetShift || "근무 미지정"})</div>
-          <div class="sec-sub">줄을 클릭하면 해당 날짜의 업무만 부분 수정 · 삭제할 수 있습니다.</div>
+          <div class="sec-sub">짧게 클릭: 수정·삭제 · <strong>길게 누르기(0.5초): 위치 이동</strong></div>
         </div>
         ${targetShift ? `<button class="green" onclick="addDayItem('work', '${targetShift}')">+ 체크항목 추가</button>` : ""}
       </div>
+      ${isMovingHere ? `
+        <div class="move-banner">
+          <span>↕ 위치 이동 모드: [▲ 위로 / ▼ 아래로] 또는 대상 행 클릭</span>
+          <div style="display:flex;gap:6px;">
+            <button onclick="moveItemStep(-1)">▲ 위로</button>
+            <button onclick="moveItemStep(1)">▼ 아래로</button>
+            <button class="green" onclick="stopMovingMode()">✓ 이동 완료</button>
+          </div>
+        </div>
+      ` : ""}
       ${isFirstOfMonth ? `<div class="special-banner">※ 매월 1일 특이사항: 오전근무자 한용수 부장님께 전월공급량 카톡발송 (08:00)</div>` : ""}
       <div class="progress-bar-box">
         <span>체크 진행: ${done} / ${items.length} 완료</span>
@@ -1371,6 +1825,20 @@ function renderRightPage() {
       <div class="item-list">
         ${items.length ? items.map((it, idx) => renderRowHtml(it, rec.checked_ids.includes(it.id), 'work', targetShift, idx)).join("")
           : `<div class="card-box">표시할 업무 체크리스트가 없습니다.</div>`}
+      </div>
+      <div class="memo-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong style="font-size:14px;">⚠ ${selectedDate} (${targetShift || "근무"}) 특이사항 · 인수인계 기록</strong>
+          <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;">
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:700;">
+              <input type="checkbox" ${rec.is_substitute ? "checked" : ""} onchange="updateDayMemo('is_substitute', this.checked)" /> 대직근무
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:700;">
+              시간외: <input type="number" step="0.5" min="0" max="24" value="${rec.overtime_hours || 0}" style="width:62px;padding:4px 6px;" onchange="updateDayMemo('overtime_hours', parseFloat(this.value)||0)" />h
+            </label>
+          </div>
+        </div>
+        <textarea placeholder="근무 중 특이사항, 크로샷/상황처리 내역, 다음 근무자 인수인계 사항 기록..." onchange="updateDayMemo('${memoField}', this.value)">${rec[memoField] || ""}</textarea>
       </div>
     `;
   } else if (activeTab === "alarms") {
@@ -1463,26 +1931,94 @@ function renderRightPage() {
         `).join("") : `<div class="sec-sub">등록된 할 일이 없습니다.</div>`}
       </div>
     `;
+  } else if (activeTab === "diary") {
+    const recentDiaries = Object.entries(state.dayData)
+      .filter(([dt, r]) => (r.diary || "").trim().length > 0)
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .slice(0, 12);
+
+    box.innerHTML = `
+      <div class="sec-header">
+        <div>
+          <div class="sec-title">📖 오늘의 일기 · 컨디션 기록 (${selectedDate})</div>
+          <div class="sec-sub">교대근무 수면 시간, 컨디션과 하루 일기를 남기고 지난 일기를 모아봅니다.</div>
+        </div>
+      </div>
+      <div class="card-box">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <label style="font-weight:700;font-size:13.5px;">컨디션:
+            <select onchange="updateDayMemo('mood', this.value)">
+              ${["😄 최상", "😊 보통", "😐 무난", "😴 피곤", "🤒 컨디션 저하"].map(m => `<option value="${m}" ${rec.mood===m?"selected":""}>${m}</option>`).join("")}
+            </select>
+          </label>
+          <label style="font-weight:700;font-size:13.5px;">수면시간:
+            <input type="text" value="${rec.sleep_hours || ""}" placeholder="예: 6시간 30분" style="width:140px;" onchange="updateDayMemo('sleep_hours', this.value)" />
+          </label>
+        </div>
+        <textarea style="width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;padding:11px;font-family:inherit;font-size:14px;background:#fff;"
+          placeholder="${selectedDate} 오늘 하루 있었던 일, 느낀 점, 가족 이야기 등을 자유롭게 적어보세요..."
+          onchange="updateDayMemo('diary', this.value)">${rec.diary || ""}</textarea>
+      </div>
+      <div class="card-box">
+        <strong>📚 최근 작성된 일기 모아보기</strong>
+        ${recentDiaries.length ? recentDiaries.map(([dt, r]) => `
+          <div class="item-card" style="cursor:pointer;" onclick="selectedDate='${dt}'; viewYear=Number('${dt.slice(0,4)}'); viewMonth=Number('${dt.slice(5,7)}'); renderAll();">
+            <div>
+              <strong>[${dt}] ${r.mood || ""} ${r.sleep_hours ? `(수면 ${r.sleep_hours})` : ""}</strong>
+              <div class="item-note" style="white-space:pre-line;">${r.diary.slice(0, 120)}${r.diary.length > 120 ? "..." : ""}</div>
+            </div>
+          </div>
+        `).join("") : `<div class="sec-sub">아직 작성된 일기가 없습니다.</div>`}
+      </div>
+    `;
   } else if (activeTab === "stats") {
     renderStatsView(box);
   }
 }
 
+function handleDayRowClick(id, idx) {
+  if (didLongPress) { didLongPress = false; return; }
+  if (movingState && movingState.scope === "day") {
+    moveItemToIndex(idx);
+    return;
+  }
+  selectedRowId = (selectedRowId === id) ? null : id;
+  renderRightPage();
+}
+
 function renderRowHtml(it, isDone, kind, shiftName, idx) {
   const isSel = selectedRowId === it.id;
+  const isMovingSameGroup = movingState && movingState.scope === "day" && movingState.kind === kind && movingState.shift === (shiftName || "");
+  const isMovingThis = isMovingSameGroup && movingState.idx === idx;
+  const isMovingOther = isMovingSameGroup && movingState.idx !== idx;
+
   return `
-    <div class="item-card ${isDone ? "done" : ""} ${isSel ? "selected-row" : ""}" onclick="selectedRowId='${it.id}'; renderRightPage();">
-      <div class="item-main" onclick="event.stopPropagation(); toggleCheck('${it.id}')">
+    <div class="item-card ${isDone ? "done" : ""} ${isSel ? "selected-row" : ""} ${isMovingThis ? "moving-active" : ""} ${isMovingOther ? "moving-target" : ""}"
+      onmousedown="startRowPress(event, 'day', '${kind}', '${shiftName || ""}', ${idx})"
+      onmousemove="moveRowPress(event)"
+      onmouseup="cancelRowPress()"
+      onmouseleave="cancelRowPress()"
+      ontouchstart="startRowPress(event, 'day', '${kind}', '${shiftName || ""}', ${idx})"
+      ontouchmove="moveRowPress(event)"
+      ontouchend="cancelRowPress()"
+      onclick="handleDayRowClick('${it.id}', ${idx})">
+      <div class="item-main" onclick="if(!movingState){ event.stopPropagation(); toggleCheck('${it.id}'); }">
         <input type="checkbox" ${isDone ? "checked" : ""} />
         <span class="item-time">${it.time || "-"}</span>
         <div class="item-text-wrap">
-          <div class="item-title">${it.title}</div>
+          <div class="item-title">${isMovingThis ? "↕ " : ""}${it.title}</div>
           ${it.note ? `<div class="item-note">${it.note}</div>` : ""}
         </div>
       </div>
       <div class="item-actions" onclick="event.stopPropagation();">
-        <button class="icon-btn" title="해당 날짜만 수정" onclick="editDayItem('${kind}', '${shiftName || ""}', ${idx})">✎</button>
-        <button class="icon-btn danger" title="해당 날짜만 삭제" onclick="deleteDayItem('${kind}', '${shiftName || ""}', ${idx})">🗑</button>
+        ${isMovingThis ? `
+          <button class="icon-btn" title="위로 이동" onclick="moveItemStep(-1)">▲</button>
+          <button class="icon-btn" title="아래로 이동" onclick="moveItemStep(1)">▼</button>
+          <button class="icon-btn green" title="이동 완료" onclick="stopMovingMode()">✓</button>
+        ` : `
+          <button class="icon-btn" title="해당 날짜만 수정" onclick="editDayItem('${kind}', '${shiftName || ""}', ${idx})">✎</button>
+          <button class="icon-btn danger" title="해당 날짜만 삭제" onclick="deleteDayItem('${kind}', '${shiftName || ""}', ${idx})">🗑</button>
+        `}
       </div>
     </div>
   `;
@@ -1511,10 +2047,8 @@ function editDayItem(kind, shiftName, idx) {
 
   saveSnapshot();
   list[idx] = { ...target, time: newTime, title: newTitle, note: newNote };
-  const targetShift = kind === "daily" ? rec.shifts[0] : shiftName;
-  const sorted = sortItemsByTime(list, targetShift);
-  if (kind === "daily") rec.daily_overrides = sorted;
-  else rec.work_overrides[shiftName] = sorted;
+  if (kind === "daily") rec.daily_overrides = list;
+  else rec.work_overrides[shiftName] = list;
 
   saveState(); renderAll();
 }
@@ -1543,19 +2077,20 @@ function addDayItem(kind, shiftName) {
   if (kind === "daily") {
     const list = getEffectiveDailyItems(selectedDate);
     list.push(newItem);
-    rec.daily_overrides = sortItemsByTime(list, rec.shifts[0]);
+    rec.daily_overrides = list;
   } else {
     const list = getEffectiveWorkItems(selectedDate, shiftName);
     list.push(newItem);
-    rec.work_overrides[shiftName] = sortItemsByTime(list, shiftName);
+    rec.work_overrides[shiftName] = list;
   }
   saveState(); renderAll();
 }
 
-function updateDayMemo(val) {
+function updateDayMemo(field, val) {
   saveSnapshot();
-  getDayRecord(selectedDate).memo = val;
+  getDayRecord(selectedDate)[field] = val;
   saveState();
+  if (calViewMode !== "month") renderCalendarArea();
 }
 
 function updateItemAlarm(id, alarmVal) {
@@ -1602,7 +2137,6 @@ function getAudioCtx() {
   return sharedAudioCtx;
 }
 
-// 알림음: 기존보다 출력 강화(gain 0.48), 2연음 멜로디로 약 0.8초간 선명하게 울림
 function playNotificationSound(type = "ding") {
   try {
     const ctx = getAudioCtx();
@@ -1631,7 +2165,6 @@ function playNotificationSound(type = "ding") {
   } catch (e) {}
 }
 
-// 알람: 최대 출력(gain 0.9), 4연속 고출력 경보음(약 2.0초) + 확인 누를 때까지 반복
 function playAlarmBurst(type = "urgent") {
   try {
     const ctx = getAudioCtx();
@@ -1682,11 +2215,8 @@ function previewItemTone(alarmMode, soundType) {
     alert("현재 '꺼짐' 상태입니다. '알림' 또는 '알람'을 선택해 주세요.");
     return;
   }
-  if (alarmMode === "알람") {
-    playAlarmRing(soundType, true);
-  } else {
-    playNotificationSound(soundType);
-  }
+  if (alarmMode === "알람") playAlarmRing(soundType, true);
+  else playNotificationSound(soundType);
 }
 
 function showAlertToast(mode, title, note) {
@@ -1710,10 +2240,7 @@ function stopActiveAlert() {
 function updateNotifPermButton() {
   const btn = document.getElementById("notifPermBtn");
   if (!btn) return;
-  if (!("Notification" in window)) {
-    btn.style.display = "none";
-    return;
-  }
+  if (!("Notification" in window)) { btn.style.display = "none"; return; }
   if (Notification.permission === "granted") {
     btn.textContent = "🔔 알림 활성됨";
     btn.style.opacity = "0.75";
@@ -1737,7 +2264,6 @@ function requestNotifPermission() {
   });
 }
 
-// 매 15초마다 현재 시각(HH:MM) 체크해 정각 알림/알람 발동
 const triggeredAlertKeys = new Set();
 setInterval(() => {
   const now = new Date();
@@ -1760,11 +2286,9 @@ setInterval(() => {
       triggeredAlertKeys.add(fireKey);
 
       showAlertToast(it.alarm, `[${hhmm}] ${it.title}`, it.note || "");
-      if (it.alarm === "알람") {
-        playAlarmRing(it.sound || "urgent", false);
-      } else {
-        playNotificationSound(it.sound || "ding");
-      }
+      if (it.alarm === "알람") playAlarmRing(it.sound || "urgent", false);
+      else playNotificationSound(it.sound || "ding");
+
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification(`${it.alarm === "알람" ? "🚨 [알람]" : "🔔 [알림]"} ${hhmm} ${it.title}`, {
           body: it.note || "교대근무 다이어리 플래너"
@@ -1819,34 +2343,65 @@ function deleteTodo(idx) {
 
 function carryOverTodos() {
   saveSnapshot();
-  const dt = new Date(`${selectedDate}T00:00:00`); dt.setDate(dt.getDate() + 1);
-  const nextStr = fmtDate(dt);
+  const nextStr = addDays(selectedDate, 1);
   state.todos.forEach(td => { if (!td.done && td.date === selectedDate) td.date = nextStr; });
   saveState(); renderRightPage();
   alert(`미완료 할 일이 ${nextStr}로 이월되었습니다.`);
 }
 
+// 월간 근무표 카톡 공유용 복사
+function copyMonthlyScheduleText() {
+  const lastDate = new Date(viewYear, viewMonth, 0).getDate();
+  const dows = ["일", "월", "화", "수", "목", "금", "토"];
+  const lines = [`📅 [${viewYear}년 ${viewMonth}월 근무표]`];
+  for (let d = 1; d <= lastDate; d++) {
+    const ds = `${viewYear}-${String(viewMonth).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const dow = new Date(viewYear, viewMonth - 1, d).getDay();
+    const rec = getDayRecord(ds);
+    const hol = getHolidayName(ds);
+    const shiftTxt = rec.is_vacation ? "휴가" : (rec.shifts.join("+") || "-");
+    lines.push(`${String(d).padStart(2,"0")}일(${dows[dow]}): ${shiftTxt}${hol ? ` [${hol}]` : ""}`);
+  }
+  const text = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert(`${viewYear}년 ${viewMonth}월 근무표가 클립보드에 복사되었습니다. 카카오톡에 바로 붙여넣으세요!`));
+  } else {
+    prompt("아래 근무표를 복사(Ctrl+C)하세요:", text);
+  }
+}
+
 function renderStatsView(box) {
   const lastDate = new Date(viewYear, viewMonth, 0).getDate();
   const shiftCounts = { "오전": 0, "오후": 0, "야간1": 0, "야간2": 0, "휴일": 0, "휴가": 0 };
-  let totalItems = 0, doneItems = 0;
+  let totalItems = 0, doneItems = 0, monthOt = 0, monthSub = 0;
 
   for (let d = 1; d <= lastDate; d++) {
     const ds = `${viewYear}-${String(viewMonth).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     const rec = getDayRecord(ds);
     if (rec.is_vacation) shiftCounts["휴가"]++;
     rec.shifts.forEach(s => { if (shiftCounts[s] !== undefined) shiftCounts[s]++; });
+    monthOt += Number(rec.overtime_hours || 0);
+    if (rec.is_substitute) monthSub++;
+
     const all = getEffectiveDailyItems(ds).concat(rec.shifts.reduce((acc, s) => acc.concat(getEffectiveWorkItems(ds, s)), []));
     totalItems += all.length;
     doneItems += all.filter(it => rec.checked_ids.includes(it.id)).length;
   }
 
+  // 연간 연차 사용일수 계산
+  let usedLeaveYear = 0;
+  for (const [ds, r] of Object.entries(state.dayData)) {
+    if (ds.startsWith(String(viewYear)) && r.is_vacation) usedLeaveYear++;
+  }
+  const totalLeave = Number(state.annualLeaveTotal || 20);
+  const remainLeave = Math.max(0, totalLeave - usedLeaveYear);
+
   const rate = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
   box.innerHTML = `
     <div class="sec-header">
       <div>
-        <div class="sec-title">📊 ${viewYear}년 ${viewMonth}월 실적 대조표</div>
-        <div class="sec-sub">월간 근무 일수 분포와 일일계획·업무체크 달성률을 한눈에 비교합니다.</div>
+        <div class="sec-title">📊 ${viewYear}년 ${viewMonth}월 실적 · 연차 대조표</div>
+        <div class="sec-sub">월간 근무 분포, 달성률, 시간외·대직 및 연간 잔여 연차를 확인합니다.</div>
       </div>
     </div>
     <div class="progress-bar-box">
@@ -1861,29 +2416,45 @@ function renderStatsView(box) {
         <td>${shiftCounts["휴일"]}일</td><td>${shiftCounts["휴가"]}일</td>
       </tr></tbody>
     </table>
+    <table class="stats-tbl">
+      <thead><tr><th>${viewYear}년 총 연차</th><th>사용 연차</th><th>잔여 연차</th><th>이달 시간외 합계</th><th>이달 대직 횟수</th></tr></thead>
+      <tbody><tr>
+        <td>${totalLeave}일</td>
+        <td>${usedLeaveYear}일</td>
+        <td style="color:var(--blue);font-weight:800;">${remainLeave}일</td>
+        <td>${monthOt}시간</td>
+        <td>${monthSub}회</td>
+      </tr></tbody>
+    </table>
   `;
 }
 
-function changeMonth(delta) {
-  viewMonth += delta;
-  if (viewMonth < 1) { viewMonth = 12; viewYear--; }
-  if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+function jumpYearMonth() {
+  viewYear = parseInt(document.getElementById("yearSelect").value, 10);
+  selectedDate = `${viewYear}-${String(viewMonth).padStart(2,"0")}-01`;
   renderAll();
 }
-function jumpYearMonth() { viewYear = parseInt(document.getElementById("yearSelect").value, 10); renderAll(); }
 function goToday() {
   const now = new Date();
   viewYear = now.getFullYear(); viewMonth = now.getMonth() + 1; selectedDate = fmtDate(now);
   renderAll();
 }
 
-function openSettingsModal() { document.getElementById("settingsModal").classList.add("open"); renderSettingsBody(); }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function openSettingsModal() { movingState = null; document.getElementById("settingsModal").classList.add("open"); renderSettingsBody(); }
+function closeModal(id) { movingState = null; document.getElementById(id).classList.remove("open"); }
 function switchSettingsTab(tab, btn) {
   settingsSubTab = tab;
+  movingState = null;
   document.querySelectorAll("#settingsTabs .tab-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
   renderSettingsBody();
+}
+
+function handleTplRowClick(idx) {
+  if (didLongPress) { didLongPress = false; return; }
+  if (movingState && movingState.scope === "tpl") {
+    moveItemToIndex(idx);
+  }
 }
 
 function renderSettingsBody() {
@@ -1891,11 +2462,14 @@ function renderSettingsBody() {
   if (settingsSubTab === "cycle") {
     body.innerHTML = `
       <div class="card-box">
-        <strong>🔁 5교대 순환 순서 설정</strong>
+        <strong>🔁 5교대 순환 순서 · 연간 총 연차 설정</strong>
         <div class="sec-sub">현재 순환 순서: ${state.cycleOrder.join(" → ")}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
           <input type="text" id="cycleInput" value="${state.cycleOrder.join(",")}" style="flex:1;" />
-          <button class="primary" onclick="saveCycleOrder()">순환 순서 저장</button>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-weight:700;">총 연차(일):
+            <input type="number" id="annualLeaveInput" value="${state.annualLeaveTotal || 20}" style="width:72px;" />
+          </label>
+          <button class="primary" onclick="saveCycleAndLeave()">저장</button>
         </div>
       </div>
       <div class="card-box">
@@ -1923,19 +2497,18 @@ function renderSettingsBody() {
       </div>
     `;
   } else if (settingsSubTab === "templates") {
-    if (state.templates[tplEditMode] && state.templates[tplEditMode][tplEditShift]) {
-      state.templates[tplEditMode][tplEditShift] = sortItemsByTime(state.templates[tplEditMode][tplEditShift], tplEditShift);
-    }
     const list = (state.templates[tplEditMode] && state.templates[tplEditMode][tplEditShift]) || [];
+    const isMovingTpl = movingState && movingState.scope === "tpl";
+
     body.innerHTML = `
       <div class="card-box">
         <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
           <div style="display:flex;gap:6px;align-items:center;">
-            <select onchange="tplEditMode=this.value; renderSettingsBody();">
+            <select onchange="tplEditMode=this.value; movingState=null; renderSettingsBody();">
               <option value="work" ${tplEditMode==="work"?"selected":""}>업무 체크리스트 템플릿</option>
               <option value="daily" ${tplEditMode==="daily"?"selected":""}>일일 계획표 템플릿</option>
             </select>
-            <select onchange="tplEditShift=this.value; renderSettingsBody();">
+            <select onchange="tplEditShift=this.value; movingState=null; renderSettingsBody();">
               ${SHIFT_OPTIONS.map(s => `<option value="${s}" ${tplEditShift===s?"selected":""}>${s}</option>`).join("")}
             </select>
           </div>
@@ -1944,20 +2517,48 @@ function renderSettingsBody() {
             <button class="danger" onclick="restoreOriginalTemplates()">원본 전체 템플릿으로 복원</button>
           </div>
         </div>
-        <div class="sec-sub">항목을 추가하거나 시간을 수정하면 근무 시간순으로 자동 정렬되며, 해당 근무가 지정된 모든 날짜에 반영됩니다.</div>
-        <div style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;">
-          ${list.map((it, idx) => `
-            <div class="item-card">
-              <div style="flex:1;">
-                <strong>[${it.time}] ${it.title}</strong>
-                <div class="item-note">${it.note || ""}</div>
-              </div>
-              <div style="display:flex;gap:4px;">
-                <button class="icon-btn" onclick="editTemplateItem(${idx})">✎</button>
-                <button class="icon-btn danger" onclick="deleteTemplateItem(${idx})">🗑</button>
-              </div>
+        <div class="sec-sub">자동정렬 없이 지정하신 순서가 유지됩니다. <strong>행을 길게 누르면(0.5초) 위치 이동 모드가 활성화</strong>됩니다.</div>
+        ${isMovingTpl ? `
+          <div class="move-banner">
+            <span>↕ 템플릿 위치 이동: [▲ 위로 / ▼ 아래로] 또는 이동할 대상 행을 클릭하세요</span>
+            <div style="display:flex;gap:6px;">
+              <button onclick="moveItemStep(-1)">▲ 위로</button>
+              <button onclick="moveItemStep(1)">▼ 아래로</button>
+              <button class="green" onclick="stopMovingMode()">✓ 이동 완료</button>
             </div>
-          `).join("")}
+          </div>
+        ` : ""}
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:380px;overflow-y:auto;">
+          ${list.map((it, idx) => {
+            const isThis = isMovingTpl && movingState.idx === idx;
+            const isOther = isMovingTpl && movingState.idx !== idx;
+            return `
+              <div class="item-card ${isThis ? "moving-active" : ""} ${isOther ? "moving-target" : ""}"
+                onmousedown="startRowPress(event, 'tpl', '${tplEditMode}', '${tplEditShift}', ${idx})"
+                onmousemove="moveRowPress(event)"
+                onmouseup="cancelRowPress()"
+                onmouseleave="cancelRowPress()"
+                ontouchstart="startRowPress(event, 'tpl', '${tplEditMode}', '${tplEditShift}', ${idx})"
+                ontouchmove="moveRowPress(event)"
+                ontouchend="cancelRowPress()"
+                onclick="handleTplRowClick(${idx})">
+                <div style="flex:1;">
+                  <strong>${isThis ? "↕ " : ""}[${it.time}] ${it.title}</strong>
+                  <div class="item-note">${it.note || ""}</div>
+                </div>
+                <div style="display:flex;gap:4px;" onclick="event.stopPropagation();">
+                  ${isThis ? `
+                    <button class="icon-btn" onclick="moveItemStep(-1)">▲</button>
+                    <button class="icon-btn" onclick="moveItemStep(1)">▼</button>
+                    <button class="icon-btn green" onclick="stopMovingMode()">✓</button>
+                  ` : `
+                    <button class="icon-btn" onclick="editTemplateItem(${idx})">✎</button>
+                    <button class="icon-btn danger" onclick="deleteTemplateItem(${idx})">🗑</button>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join("")}
         </div>
       </div>
     `;
@@ -1966,7 +2567,7 @@ function renderSettingsBody() {
     body.innerHTML = `
       <div class="card-box">
         <strong>🗓 빨간날 · 임시공휴일 등록</strong>
-        <div class="sec-sub">토요일은 일반 파란색 토요일로 표시되며, 일요일·법정공휴일·근로자의날(5/1)·회사창립기념일(5/21)·노조창립기념일(11/1) 및 5/21·11/1 주말 대체휴일은 자동 빨간날로 반영됩니다.</div>
+        <div class="sec-sub">모든 연도의 양력 공휴일·설날 연휴·부처님오신날·추석 연휴·회사창립기념일(5/21)·노조창립기념일(11/1) 및 대체공휴일이 자동 계산되며, 추가 임시휴일을 직접 등록할 수 있습니다.</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
           <input type="date" id="holDateInput" />
           <input type="text" id="holNameInput" placeholder="휴일명 (예: 임시공휴일, 선거일)" style="flex:1;" />
@@ -1976,6 +2577,24 @@ function renderSettingsBody() {
           <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);">
             <span style="color:var(--red);font-weight:700;">${dt} : ${nm}</span>
             <button class="icon-btn danger" onclick="deleteCustomHoliday('${dt}')">삭제</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  } else if (settingsSubTab === "quotes") {
+    body.innerHTML = `
+      <div class="card-box">
+        <strong>💬 나만의 명언 · 좌우명 · 좋은 글귀 추가</strong>
+        <div class="sec-sub">등록한 글귀는 기본 명언집과 함께 매일 달력 상단에 순환 표시됩니다.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="text" id="quoteTextInput" placeholder="명언 또는 좋은 글귀 입력" style="flex:2;" />
+          <input type="text" id="quoteAuthorInput" placeholder="출처/작성자 (예: 나의 좌우명)" style="flex:1;" />
+          <button class="green" onclick="addCustomQuote()">추가</button>
+        </div>
+        ${(state.customQuotes || []).map((q, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);">
+            <span>“${q.text}” <span class="sec-sub">— ${q.author || ""}</span></span>
+            <button class="icon-btn danger" onclick="deleteCustomQuote(${idx})">삭제</button>
           </div>
         `).join("")}
       </div>
@@ -1999,17 +2618,21 @@ function renderSettingsBody() {
           <button class="green" onclick="exportJson(true)">🎁 공유용 빈 템플릿 내보내기</button>
           <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJsonFile(event)" />
         </div>
-        <div class="sec-sub">공유용 빈 템플릿 내보내기: 개인 일정·메모·할 일·클라우드 URL은 비우고, 5일 순환·빨간날 규칙·원본 기본 템플릿 뼈대만 JSON으로 내려받습니다.</div>
+        <div class="sec-sub">공유용 빈 템플릿 내보내기: 개인 일정·메모·일기·특이사항·클라우드 URL은 비우고, 5일 순환·빨간날 규칙·원본 기본 템플릿 뼈대만 JSON으로 내려받습니다.</div>
       </div>
     `;
   }
 }
 
-function saveCycleOrder() {
+function saveCycleAndLeave() {
   const arr = document.getElementById("cycleInput").value.split(",").map(x => x.trim()).filter(Boolean);
+  const leave = parseInt(document.getElementById("annualLeaveInput").value, 10) || 20;
   if (!arr.length) return;
-  saveSnapshot(); state.cycleOrder = arr; saveState(); renderSettingsBody();
-  alert("순환 순서가 저장되었습니다.");
+  saveSnapshot();
+  state.cycleOrder = arr;
+  state.annualLeaveTotal = leave;
+  saveState(); renderAll(); renderSettingsBody();
+  alert("순환 순서와 총 연차 설정이 저장되었습니다.");
 }
 
 function addAnniversary() {
@@ -2026,6 +2649,22 @@ function deleteAnniversary(idx) {
   saveSnapshot(); state.anniversaries.splice(idx, 1); saveState(); renderAll(); renderSettingsBody();
 }
 
+function addCustomQuote() {
+  const text = document.getElementById("quoteTextInput").value.trim();
+  const author = document.getElementById("quoteAuthorInput").value.trim() || "나의 글귀";
+  if (!text) return;
+  saveSnapshot();
+  if (!state.customQuotes) state.customQuotes = [];
+  state.customQuotes.push({ text, author });
+  saveState(); renderQuoteBanner(); renderSettingsBody();
+}
+
+function deleteCustomQuote(idx) {
+  saveSnapshot();
+  state.customQuotes.splice(idx, 1);
+  saveState(); renderQuoteBanner(); renderSettingsBody();
+}
+
 function addTemplateItem() {
   const time = prompt("시간 입력 (예: 08:20~08:40):", "");
   if (time === null) return;
@@ -2035,7 +2674,6 @@ function addTemplateItem() {
   saveSnapshot();
   if (!state.templates[tplEditMode][tplEditShift]) state.templates[tplEditMode][tplEditShift] = [];
   state.templates[tplEditMode][tplEditShift].push({ id: "tpl_" + Date.now(), time, title, note, alarm: "알림", sound: "ding" });
-  state.templates[tplEditMode][tplEditShift] = sortItemsByTime(state.templates[tplEditMode][tplEditShift], tplEditShift);
   saveState(); renderAll(); renderSettingsBody();
 }
 
@@ -2050,7 +2688,6 @@ function editTemplateItem(idx) {
   if (note === null) return;
   saveSnapshot();
   list[idx] = { ...it, time, title, note };
-  state.templates[tplEditMode][tplEditShift] = sortItemsByTime(list, tplEditShift);
   saveState(); renderAll(); renderSettingsBody();
 }
 
@@ -2062,6 +2699,7 @@ function deleteTemplateItem(idx) {
 function restoreOriginalTemplates() {
   if (!confirm("일일계획표(하반기) 및 근무 시간별 체크리스트 원본 전체 항목으로 기본 템플릿을 복원할까요?")) return;
   saveSnapshot();
+  movingState = null;
   state.templates = getOriginalTemplates();
   Object.values(state.dayData).forEach(r => { r.daily_overrides = null; r.work_overrides = {}; });
   saveState(); renderAll(); renderSettingsBody();
@@ -2185,7 +2823,10 @@ function runSearch() {
     }
   }
   for (const [dt, rec] of Object.entries(state.dayData)) {
-    if ((rec.memo || "").toLowerCase().includes(q)) results.push({ date: dt, tag: "메모", text: rec.memo });
+    if ((rec.memo || "").toLowerCase().includes(q)) results.push({ date: dt, tag: "일일메모", text: rec.memo });
+    if ((rec.work_memo || "").toLowerCase().includes(q)) results.push({ date: dt, tag: "업무특이사항", text: rec.work_memo });
+    if ((rec.work_memo2 || "").toLowerCase().includes(q)) results.push({ date: dt, tag: "업무2특이사항", text: rec.work_memo2 });
+    if ((rec.diary || "").toLowerCase().includes(q)) results.push({ date: dt, tag: "일기", text: rec.diary });
     (rec.custom_events || []).forEach(ev => {
       if ((ev.title + " " + (ev.note||"")).toLowerCase().includes(q)) {
         results.push({ date: dt, tag: "기타일정", text: `${ev.start_str} ${ev.title}` });
