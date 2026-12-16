@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#3d2e1e" />
-<title>교대근무 다이어리 플래너 (5교대)</title>
+<title>빅대디 다이어리 플래너 (5교대)</title>
 <link id="pwaManifest" rel="manifest" />
 <style>
   :root {
@@ -731,7 +731,7 @@
   <div class="brand">
     <div class="badge-5">5교</div>
     <div>
-      <div class="brand-title">교대근무 다이어리 플래너 <span id="syncStatus" class="sync-pill">로컬 저장됨</span></div>
+      <div class="brand-title">빅대디 다이어리 플래너 <span id="syncStatus" class="sync-pill">로컬 저장됨</span></div>
       <div class="brand-sub" id="todaySummaryBar">오늘 일정 불러오는 중...</div>
     </div>
   </div>
@@ -842,7 +842,7 @@ const EMBEDDED_DAY_SHIFTS = {"2026-12-14": {"target_date": "2026-12-14", "shift_
     const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#3d2e1e"/><text x="96" y="118" font-size="82" font-weight="bold" fill="#fcf9f2" text-anchor="middle" font-family="sans-serif">5교</text></svg>`;
     const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
     const manifest = {
-      name: "교대근무 다이어리 플래너",
+      name: "빅대디 다이어리 플래너",
       short_name: "5교대 플래너",
       start_url: "./",
       display: "standalone",
@@ -1170,7 +1170,7 @@ function getOriginalTemplates() {
 
 function getDefaultState() {
   return {
-    appName: "교대근무 다이어리 플래너",
+    appName: "빅대디 다이어리 플래너",
     cycleOrder: ["오후", "오전", "야간1", "야간2", "휴일"],
     annualLeaveTotal: 20,
     alertEnabled: true,
@@ -2325,7 +2325,7 @@ setInterval(() => {
 
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification(`${it.alarm === "알람" ? "🚨 [알람]" : "🔔 [알림]"} ${hhmm} ${it.title}`, {
-          body: it.note || "교대근무 다이어리 플래너"
+          body: it.note || "빅대디 다이어리 플래너"
         });
       }
     }
