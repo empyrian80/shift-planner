@@ -55,12 +55,17 @@
     gap: 12px;
   }
   .badge-5 {
-    background: var(--accent);
-    color: #fff;
-    font-weight: 800;
-    padding: 7px 12px;
-    border-radius: 10px;
-    font-size: 15px;
+    background: linear-gradient(135deg, #4a3723 0%, #2b1e12 100%);
+    color: #fcf9f2;
+    border: 1.5px solid #d49b35;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(43, 30, 18, 0.22);
+    flex-shrink: 0;
   }
   .brand-title {
     font-weight: 800;
@@ -191,29 +196,52 @@
     font-weight: 700;
     font-size: 14px;
   }
-  .dday-bar {
-    font-size: 13px;
-    color: var(--muted);
+  .dday-wrap {
     background: var(--paper-2);
-    padding: 8px 12px;
+    padding: 6px 10px;
     border-radius: 10px;
     border: 1px dashed var(--line);
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
     align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  .dday-bar {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    align-items: center;
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--muted);
   }
   .dday-chip {
     background: #fff;
     border: 1px solid var(--line);
-    padding: 3px 10px;
+    padding: 3px 7px;
     border-radius: 999px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .dday-toggle-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+    border-radius: 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .cal-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    width: 100%;
     border-top: 1px solid var(--line);
     border-left: 1px solid var(--line);
     border-radius: 10px;
@@ -231,16 +259,18 @@
   .cal-dow.sun { color: var(--red); }
   .cal-dow.sat { color: var(--blue); }
   .cal-cell {
-    min-height: 112px;
+    min-width: 0;
+    min-height: clamp(92px, 11vw, 116px);
     background: #fffdf9;
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
-    padding: 7px 8px;
+    padding: clamp(4px, 0.7vw, 7px) clamp(4px, 0.8vw, 8px);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     cursor: pointer;
     position: relative;
+    overflow: hidden;
   }
   .cal-cell:hover { background: #f8f1e4; }
   .cal-cell.empty { background: #f3ede0; cursor: default; }
@@ -261,17 +291,18 @@
   }
   .day-num {
     font-weight: 800;
-    font-size: 16px;
+    font-size: clamp(13px, 1.4vw, 16px);
+    flex-shrink: 0;
   }
   .day-num.red { color: var(--red); }
   .day-num.sat { color: var(--blue); }
   .shift-badge {
-    font-size: 11px;
+    font-size: clamp(9.5px, 1vw, 11px);
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2px clamp(4px, 0.6vw, 7px);
     border-radius: 999px;
     white-space: nowrap;
-    max-width: 78px;
+    max-width: 72%;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -285,11 +316,17 @@
   .s-복수 { background: #e2f2ee; color: #195e55; }
 
   .cell-bottom {
-    font-size: 11px;
+    font-size: clamp(9.5px, 0.95vw, 11px);
     color: var(--muted);
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
+  }
+  .cell-bottom > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .holiday-tag {
     color: var(--red);
@@ -726,7 +763,16 @@
 
 <div class="topbar">
   <div class="brand">
-    <div class="badge-5">5교</div>
+    <div class="badge-5" title="빅대디 다이어리 플래너">
+      <svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 20 L22 12 L32 18 L42 12 L48 20 Z" fill="#f6d37a"/>
+        <circle cx="22" cy="10" r="2" fill="#f6d37a"/>
+        <circle cx="32" cy="14" r="2.2" fill="#f6d37a"/>
+        <circle cx="42" cy="10" r="2" fill="#f6d37a"/>
+        <text x="32" y="45" font-size="23" font-weight="900" fill="#fcf9f2" text-anchor="middle" font-family="Georgia, serif" letter-spacing="1">BD</text>
+        <rect x="18" y="51" width="28" height="2.5" rx="1.2" fill="#d49b35"/>
+      </svg>
+    </div>
     <div>
       <div class="brand-title">빅대디 다이어리 플래너 <span id="syncStatus" class="sync-pill">로컬 저장됨</span></div>
       <div class="brand-sub" id="todaySummaryBar">오늘 일정 불러오는 중...</div>
@@ -762,7 +808,10 @@
       </div>
     </div>
 
-    <div class="dday-bar" id="ddayBar"></div>
+    <div class="dday-wrap" id="ddayWrap">
+      <div class="dday-bar" id="ddayBar"></div>
+      <button class="dday-toggle-btn" id="ddayToggleBtn" onclick="toggleDdayBar()">접기</button>
+    </div>
     <div id="calendarViewContainer"></div>
 
     <div class="shift-panel">
@@ -836,7 +885,29 @@ const EMBEDDED_DAY_SHIFTS = {"2026-12-14":{"s":["오후"]},"2026-12-01":{"s":["�
 // PWA Manifest 동적 등록
 (function setupPwaManifest() {
   try {
-    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#3d2e1e"/><text x="96" y="118" font-size="82" font-weight="bold" fill="#fcf9f2" text-anchor="middle" font-family="sans-serif">5교</text></svg>`;
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4a3723"/>
+      <stop offset="100%" stop-color="#2b1e12"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6d37a"/>
+      <stop offset="100%" stop-color="#d49b35"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="42" fill="url(#bgGrad)"/>
+  <rect x="12" y="12" width="168" height="168" rx="32" fill="none" stroke="url(#goldGrad)" stroke-width="3" opacity="0.55"/>
+  <!-- Crown / Daddy emblem -->
+  <path d="M58 64 L71 46 L96 60 L121 46 L134 64 Z" fill="url(#goldGrad)"/>
+  <circle cx="71" cy="41" r="4" fill="#f6d37a"/>
+  <circle cx="96" cy="48" r="4.5" fill="#f6d37a"/>
+  <circle cx="121" cy="41" r="4" fill="#f6d37a"/>
+  <!-- BD Monogram -->
+  <text x="96" y="126" font-size="66" font-weight="900" fill="#fcf9f2" text-anchor="middle" font-family="Georgia, serif" letter-spacing="2">BD</text>
+  <!-- Subtle subtitle bar -->
+  <rect x="54" y="142" width="84" height="5" rx="2.5" fill="url(#goldGrad)"/>
+</svg>`;
     const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
     const manifest = {
       name: "빅대디 다이어리 플래너",
@@ -849,6 +920,14 @@ const EMBEDDED_DAY_SHIFTS = {"2026-12-14":{"s":["오후"]},"2026-12-01":{"s":["�
     };
     const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
     document.getElementById("pwaManifest").setAttribute("href", URL.createObjectURL(blob));
+    const fav = document.createElement("link");
+    fav.rel = "icon";
+    fav.href = iconUrl;
+    document.head.appendChild(fav);
+    const appleIcon = document.createElement("link");
+    appleIcon.rel = "apple-touch-icon";
+    appleIcon.href = iconUrl;
+    document.head.appendChild(appleIcon);
   } catch (e) {}
 })();
 
@@ -917,9 +996,81 @@ function lunarToSolarInYear(solarYear, lunarMd) {
   return null;
 }
 
-function resolveAnniversaryDateForYear(an, year) {
-  if (an.calendar === "lunar") return lunarToSolarInYear(year, an.md);
-  return `${year}-${an.md}`;
+function getMonthLastDay(year, month) {
+  return new Date(year, month, 0).getDate();
+}
+
+function getOccurrencesInMonth(an, year, month) {
+  const freq = an.freq || "yearly";
+  const dates = [];
+  if (freq === "yearly") {
+    const resolved = an.calendar === "lunar" ? lunarToSolarInYear(year, an.md) : `${year}-${an.md}`;
+    if (resolved && resolved.startsWith(`${year}-${String(month).padStart(2, "0")}-`)) {
+      dates.push(resolved);
+    }
+  } else if (freq === "monthly") {
+    const lastD = getMonthLastDay(year, month);
+    const targetD = an.day === "last" ? lastD : Math.min(parseInt(an.day, 10) || 1, lastD);
+    dates.push(`${year}-${String(month).padStart(2, "0")}-${String(targetD).padStart(2, "0")}`);
+  } else if (freq === "weekly") {
+    const dows = Array.isArray(an.dows) ? an.dows.map(Number) : [Number(an.dow ?? 1)];
+    const lastD = getMonthLastDay(year, month);
+    for (let d = 1; d <= lastD; d++) {
+      const dt = new Date(year, month - 1, d);
+      if (dows.includes(dt.getDay())) {
+        dates.push(fmtDate(dt));
+      }
+    }
+  }
+  return dates;
+}
+
+function getNextOccurrenceFromToday(an, today) {
+  const freq = an.freq || "yearly";
+  const y = today.getFullYear();
+  const m = today.getMonth() + 1;
+  if (freq === "yearly") {
+    for (let yr of [y, y + 1]) {
+      const s = an.calendar === "lunar" ? lunarToSolarInYear(yr, an.md) : `${yr}-${an.md}`;
+      if (!s) continue;
+      const dt = new Date(`${s}T00:00:00`);
+      if (dt >= today) return { dateStr: s, target: dt };
+    }
+    return null;
+  } else if (freq === "monthly") {
+    for (let offset = 0; offset <= 2; offset++) {
+      let ty = y, tm = m + offset;
+      if (tm > 12) { tm -= 12; ty++; }
+      const occs = getOccurrencesInMonth(an, ty, tm);
+      for (const s of occs) {
+        const dt = new Date(`${s}T00:00:00`);
+        if (dt >= today) return { dateStr: s, target: dt };
+      }
+    }
+    return null;
+  } else if (freq === "weekly") {
+    for (let i = 0; i <= 14; i++) {
+      const cand = new Date(today);
+      cand.setDate(today.getDate() + i);
+      const dows = Array.isArray(an.dows) ? an.dows.map(Number) : [Number(an.dow ?? 1)];
+      if (dows.includes(cand.getDay())) {
+        return { dateStr: fmtDate(cand), target: cand };
+      }
+    }
+    return null;
+  }
+  return null;
+}
+
+function formatRecurrenceBadge(an) {
+  const freq = an.freq || "yearly";
+  if (freq === "monthly") return an.day === "last" ? "[매월 말일]" : `[매월 ${an.day}일]`;
+  if (freq === "weekly") {
+    const names = ["일", "월", "화", "수", "목", "금", "토"];
+    const dows = Array.isArray(an.dows) ? an.dows.map(Number) : [Number(an.dow ?? 1)];
+    return `[매주 ${dows.map(x => names[x]).join("·")}]`;
+  }
+  return an.calendar === "lunar" ? `[음 ${an.md}]` : `[양 ${an.md}]`;
 }
 
 function buildAutoHolidaysForYear(year) {
@@ -1164,6 +1315,7 @@ function getDefaultState() {
     cycleOrder: ["오후", "오전", "야간1", "야간2", "휴일"],
     annualLeaveTotal: 20,
     alertEnabled: true,
+    ddayHidden: false,
     dayShifts: EMBEDDED_DAY_SHIFTS || {},
     dayData: {},
     todos: [],
@@ -1227,6 +1379,7 @@ function packStateForStorage(st) {
     cycleOrder: st.cycleOrder,
     annualLeaveTotal: st.annualLeaveTotal || 20,
     alertEnabled: st.alertEnabled !== false,
+    ddayHidden: !!st.ddayHidden,
     packedDays,
     todos: st.todos || [],
     anniversaries: st.anniversaries || [],
@@ -1516,25 +1669,54 @@ function renderYearSelect() {
     `${selectedDate} (${dows[dt.getDay()]})${lunarStr ? ` · 음 ${lunarStr}` : ""}`;
 }
 
+function toggleDdayBar() {
+  state.ddayHidden = !state.ddayHidden;
+  saveState(false);
+  renderDdayBar();
+}
+
 function renderDdayBar() {
   const bar = document.getElementById("ddayBar");
-  const today = new Date(); today.setHours(0,0,0,0);
-  const chips = [];
+  const btn = document.getElementById("ddayToggleBtn");
+  if (!bar || !btn) return;
+
+  if (state.ddayHidden) {
+    btn.textContent = "D-Day 펼치기";
+    bar.innerHTML = `<span style="font-size:12px;color:var(--muted);">★ D-Day · 반복 일정 바가 숨겨져 있습니다.</span>`;
+    return;
+  }
+  btn.textContent = "숨기기";
+
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const upcoming = [];
   (state.anniversaries || []).forEach(an => {
-    let solarStr = resolveAnniversaryDateForYear(an, today.getFullYear());
-    let target = solarStr ? new Date(`${solarStr}T00:00:00`) : null;
-    if (!target || target < today) {
-      solarStr = resolveAnniversaryDateForYear(an, today.getFullYear() + 1);
-      target = solarStr ? new Date(`${solarStr}T00:00:00`) : null;
-    }
-    if (!target) return;
-    const diff = Math.round((target - today) / 86400000);
-    if (diff <= 60) {
-      const tag = an.calendar === "lunar" ? `[음 ${an.md}] ` : "";
-      chips.push(`<span class="dday-chip">★ ${tag}${an.title} (${diff === 0 ? "D-Day" : "D-" + diff})</span>`);
+    const next = getNextOccurrenceFromToday(an, today);
+    if (!next) return;
+    const diff = Math.round((next.target - today) / 86400000);
+    if (diff <= 90) {
+      upcoming.push({ an, diff });
     }
   });
-  bar.innerHTML = chips.length ? chips.join("") : "60일 이내 예정된 기념일·D-Day가 없습니다. (설정에서 양력·음력 추가 가능)";
+
+  upcoming.sort((a, b) => a.diff - b.diff);
+  const top5 = upcoming.slice(0, 5);
+
+  if (!top5.length) {
+    bar.innerHTML = `<span style="font-size:12px;">다가오는 기념일·반복 일정이 없습니다. (설정에서 매년/매월/매주 등록)</span>`;
+    return;
+  }
+
+  // 항목 수와 총 글자 길이에 맞춰 한 줄에 쏙 들어가도록 글씨 크기 자동 조절
+  const totalChars = top5.reduce((sum, item) => sum + item.an.title.length + 6, 0);
+  let autoPx = 12;
+  if (top5.length >= 5 || totalChars > 55) autoPx = 10.2;
+  else if (top5.length === 4 || totalChars > 42) autoPx = 11;
+  else if (top5.length === 3) autoPx = 11.5;
+
+  bar.innerHTML = top5.map(({ an, diff }) => {
+    const dStr = diff === 0 ? "D-Day" : `D-${diff}`;
+    return `<span class="dday-chip" style="font-size:${autoPx}px;" title="${formatRecurrenceBadge(an)} ${an.title} (${dStr})">★ ${an.title} (${dStr})</span>`;
+  }).join("");
 }
 
 function setCalView(mode) {
@@ -1567,12 +1749,20 @@ function navigateCal(delta) {
 function renderCalendarArea() {
   const container = document.getElementById("calendarViewContainer");
   const yearAnnivMap = {};
+  // 현재 달력에 표시될 수 있는 전월·당월·익월 모두 매핑 (주간/일간 이동 대응)
+  const monthsToMap = [
+    [viewMonth === 1 ? viewYear - 1 : viewYear, viewMonth === 1 ? 12 : viewMonth - 1],
+    [viewYear, viewMonth],
+    [viewMonth === 12 ? viewYear + 1 : viewYear, viewMonth === 12 ? 1 : viewMonth + 1]
+  ];
   (state.anniversaries || []).forEach(an => {
-    const resolved = resolveAnniversaryDateForYear(an, viewYear);
-    if (resolved) {
-      if (!yearAnnivMap[resolved]) yearAnnivMap[resolved] = [];
-      yearAnnivMap[resolved].push(an);
-    }
+    monthsToMap.forEach(([yy, mm]) => {
+      const occs = getOccurrencesInMonth(an, yy, mm);
+      occs.forEach(ds => {
+        if (!yearAnnivMap[ds]) yearAnnivMap[ds] = [];
+        yearAnnivMap[ds].push(an);
+      });
+    });
   });
 
   if (calViewMode === "month") {
@@ -2586,23 +2776,34 @@ function renderSettingsBody() {
         </div>
       </div>
       <div class="card-box">
-        <strong>🎂 반복 기념일 · D-Day 관리 (양력 · 음력 자동 변환)</strong>
-        <div class="sec-sub">음력을 선택하면 매년 해당하는 양력 날짜를 자동 계산해 달력과 D-Day 바에 표시합니다.</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <select id="annivCalType">
-            <option value="solar">양력</option>
-            <option value="lunar">음력</option>
+        <strong>🎂 반복 일정 · 기념일 · D-Day 관리 (매년 · 매월 · 매주)</strong>
+        <div class="sec-sub">생일·기일(매년 양력/음력)뿐 아니라 월급·납부일(매월), 정기 모임·운동(매주)까지 주기별로 등록할 수 있습니다.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="annivFreq" onchange="updateAnnivInputFields()">
+            <option value="yearly">매년 반복</option>
+            <option value="monthly">매월 반복</option>
+            <option value="weekly">매주 반복</option>
           </select>
-          <input type="text" id="annivMd" placeholder="MM-DD (예: 08-23)" style="width:150px;" />
-          <input type="text" id="annivTitle" placeholder="기념일 이름 (예: 부모님 생신)" style="flex:1;" />
+          <span id="annivDynamicInputs" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="annivCalType">
+              <option value="solar">양력</option>
+              <option value="lunar">음력</option>
+            </select>
+            <input type="text" id="annivMd" placeholder="MM-DD (예: 08-23)" style="width:140px;" />
+          </span>
+          <input type="text" id="annivTitle" placeholder="일정/기념일 이름 (예: 생일, 공과금, 수영모임)" style="flex:1;min-width:160px;" />
           <button class="green" onclick="addAnniversary()">추가</button>
         </div>
         ${(state.anniversaries || []).map((a, idx) => {
-          const isLunar = a.calendar === "lunar";
-          const thisYearSolar = resolveAnniversaryDateForYear(a, viewYear);
+          const badge = formatRecurrenceBadge(a);
+          let extraNote = "";
+          if ((a.freq || "yearly") === "yearly" && a.calendar === "lunar") {
+            const s = lunarToSolarInYear(viewYear, a.md);
+            if (s) extraNote = `<span class="sec-sub">(${viewYear}년 양력 ${s})</span>`;
+          }
           return `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);">
-              <span>★ [${isLunar ? "음력" : "양력"}] ${a.md} — <strong>${a.title}</strong> ${isLunar && thisYearSolar ? `<span class="sec-sub">(${viewYear}년 양력 ${thisYearSolar})</span>` : ""}</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);">
+              <span>★ <strong>${badge}</strong> ${a.title} ${extraNote}</span>
               <button class="icon-btn danger" onclick="deleteAnniversary(${idx})">삭제</button>
             </div>
           `;
@@ -2749,13 +2950,55 @@ function saveCycleAndLeave() {
   alert("순환 순서와 총 연차 설정이 저장되었습니다.");
 }
 
+function updateAnnivInputFields() {
+  const freq = document.getElementById("annivFreq")?.value || "yearly";
+  const wrap = document.getElementById("annivDynamicInputs");
+  if (!wrap) return;
+  if (freq === "yearly") {
+    wrap.innerHTML = `
+      <select id="annivCalType">
+        <option value="solar">양력</option>
+        <option value="lunar">음력</option>
+      </select>
+      <input type="text" id="annivMd" placeholder="MM-DD (예: 08-23)" style="width:140px;" />
+    `;
+  } else if (freq === "monthly") {
+    let opts = "";
+    for (let d = 1; d <= 31; d++) opts += `<option value="${d}">매월 ${d}일</option>`;
+    opts += `<option value="last">매월 말일</option>`;
+    wrap.innerHTML = `<select id="annivMonthDay">${opts}</select>`;
+  } else {
+    const names = ["일", "월", "화", "수", "목", "금", "토"];
+    wrap.innerHTML = names.map((nm, i) => `
+      <label class="chk-chip" style="padding:4px 8px;font-size:12px;">
+        <input type="checkbox" name="annivWeekDow" value="${i}" /> ${nm}
+      </label>
+    `).join("");
+  }
+}
+
 function addAnniversary() {
-  const calendar = document.getElementById("annivCalType").value;
-  const md = document.getElementById("annivMd").value.trim();
+  const freq = document.getElementById("annivFreq")?.value || "yearly";
   const title = document.getElementById("annivTitle").value.trim();
-  if (!/^\d{2}-\d{2}$/.test(md) || !title) { alert("MM-DD 형식(예: 08-23)과 기념일 이름을 입력해 주세요."); return; }
+  if (!title) { alert("일정/기념일 이름을 입력해 주세요."); return; }
+
+  const item = { id: "an_" + Date.now(), freq, title, is_dday: true };
+  if (freq === "yearly") {
+    const calendar = document.getElementById("annivCalType").value;
+    const md = document.getElementById("annivMd").value.trim();
+    if (!/^\d{2}-\d{2}$/.test(md)) { alert("MM-DD 형식(예: 08-23)으로 입력해 주세요."); return; }
+    item.calendar = calendar;
+    item.md = md;
+  } else if (freq === "monthly") {
+    item.day = document.getElementById("annivMonthDay").value;
+  } else if (freq === "weekly") {
+    const checked = Array.from(document.querySelectorAll('input[name="annivWeekDow"]:checked')).map(el => Number(el.value));
+    if (!checked.length) { alert("반복할 요일을 하나 이상 선택해 주세요."); return; }
+    item.dows = checked;
+  }
+
   saveSnapshot();
-  state.anniversaries.push({ id: "an_" + Date.now(), md, title, calendar, is_dday: true });
+  state.anniversaries.push(item);
   saveState(); renderAll(); renderSettingsBody();
 }
 
