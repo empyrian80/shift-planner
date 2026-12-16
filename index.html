@@ -737,7 +737,8 @@
   </div>
   <div class="top-actions">
     <button onclick="copyMonthlyScheduleText()" title="이번 달 근무표를 카톡에 붙여넣기 좋게 복사">📋 근무표 복사</button>
-    <button id="notifPermBtn" onclick="requestNotifPermission()">🔔 알림 권한 허용</button>
+    <button id="globalAlertToggleBtn" onclick="toggleGlobalAlert()">🔔 알림/알람 ON</button>
+    <button id="notifPermBtn" onclick="requestNotifPermission()">권한허용</button>
     <button onclick="openSearchModal()">🔍 검색</button>
     <button onclick="undoSnapshot()">↩ 되돌리기</button>
     <button class="primary" onclick="openSettingsModal()">⚙ 설정</button>
@@ -1172,6 +1173,7 @@ function getDefaultState() {
     appName: "교대근무 다이어리 플래너",
     cycleOrder: ["오후", "오전", "야간1", "야간2", "휴일"],
     annualLeaveTotal: 20,
+    alertEnabled: true,
     dayShifts: EMBEDDED_DAY_SHIFTS || {},
     dayData: {},
     todos: [],
@@ -1852,7 +1854,10 @@ function renderRightPage() {
           <div class="sec-title">🔔 알림 · 알람 시간표 (${shiftLabel})</div>
           <div class="sec-sub">알림(짧고 선명한 2연음)과 알람(크고 길며 확인 시까지 반복)이 구분되어 정각에 자동 울립니다.</div>
         </div>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onclick="batchSetDayAlerts('알림')">전체 알림</button>
+          <button onclick="batchSetDayAlerts('알람')">전체 알람</button>
+          <button onclick="batchSetDayAlerts('꺼짐')">전체 끄기</button>
           <button onclick="playNotificationSound('chime')">🔔 알림 테스트</button>
           <button class="danger" onclick="playAlarmRing('urgent', true)">🚨 알람 테스트</button>
         </div>
@@ -2238,15 +2243,43 @@ function stopActiveAlert() {
 }
 
 function updateNotifPermButton() {
+  const gBtn = document.getElementById("globalAlertToggleBtn");
+  if (gBtn) {
+    const enabled = state.alertEnabled !== false;
+    gBtn.textContent = enabled ? "🔔 알림/알람 ON" : "🔕 전체 꺼짐";
+    gBtn.className = enabled ? "green" : "danger";
+  }
   const btn = document.getElementById("notifPermBtn");
   if (!btn) return;
-  if (!("Notification" in window)) { btn.style.display = "none"; return; }
-  if (Notification.permission === "granted") {
-    btn.textContent = "🔔 알림 활성됨";
-    btn.style.opacity = "0.75";
+  if (!("Notification" in window) || Notification.permission === "granted") {
+    btn.style.display = "none";
   } else {
-    btn.textContent = "🔔 알림 권한 허용";
+    btn.style.display = "inline-block";
+    btn.textContent = "권한허용";
   }
+}
+
+function toggleGlobalAlert() {
+  saveSnapshot();
+  state.alertEnabled = !(state.alertEnabled !== false);
+  if (!state.alertEnabled) stopActiveAlert();
+  saveState();
+  updateNotifPermButton();
+}
+
+function batchSetDayAlerts(modeVal) {
+  saveSnapshot();
+  const rec = getDayRecord(selectedDate);
+  const dList = getEffectiveDailyItems(selectedDate);
+  dList.forEach(it => { it.alarm = modeVal; });
+  rec.daily_overrides = dList;
+  rec.shifts.forEach(s => {
+    const wList = getEffectiveWorkItems(selectedDate, s);
+    wList.forEach(it => { it.alarm = modeVal; });
+    rec.work_overrides[s] = wList;
+  });
+  saveState();
+  renderRightPage();
 }
 
 function requestNotifPermission() {
@@ -2266,6 +2299,7 @@ function requestNotifPermission() {
 
 const triggeredAlertKeys = new Set();
 setInterval(() => {
+  if (state.alertEnabled === false) return;
   const now = new Date();
   const todayStr = fmtDate(now);
   const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
