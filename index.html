@@ -895,7 +895,7 @@
     </label>
     <div id="lockErrMsg" class="lock-err"></div>
     <button type="button" class="lock-submit-btn" onclick="unlockPlanner()">잠금 해제</button>
-    <div class="lock-foot-note">체크하지 않으면 브라우저 종료 시 자동으로 다시 잠깁니다.<br/>(초기 비밀번호: 1234 · 설정에서 변경 가능)</div>
+    <div class="lock-foot-note">체크하지 않으면 브라우저 종료 시 자동으로 다시 잠깁니다.<br/>(비밀번호는 설정에서 변경 가능)</div>
   </div>
 </div>
 
@@ -1026,7 +1026,7 @@
 </div>
 
 <script>
-const DEFAULT_PW_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+const DEFAULT_PW_HASH = "e9b50154e830d80462ca05269f6b527cfd49ed2d27e1dd71bbe5e6ff6f182ba8";
 const TRUSTED_DEVICE_KEY = "bd_planner_trusted_device";
 const SESSION_UNLOCK_KEY = "bd_planner_session_unlocked";
 const STORAGE_KEY = "shift_planner_v3_full";
@@ -2342,7 +2342,10 @@ function renderRightPage() {
                 <div class="item-note">${ev.note || ev.category || ""}</div>
               </div>
             </div>
-            <button class="icon-btn danger" onclick="deleteCustomEvent(${idx})">🗑</button>
+            <div style="display:flex;gap:4px;">
+              <button class="icon-btn" title="개별 일정 수정" onclick="editCustomEvent(${idx})">✎</button>
+              <button class="icon-btn danger" title="개별 일정 삭제" onclick="deleteCustomEvent(${idx})">🗑</button>
+            </div>
           </div>
         `).join("") : `<div class="sec-sub">등록된 개별 일정이 없습니다.</div>`}
       </div>
@@ -2785,6 +2788,29 @@ function toggleCustomEvent(idx) {
   saveState(); renderAll();
 }
 
+function editCustomEvent(idx) {
+  const rec = getDayRecord(selectedDate);
+  const ev = rec.custom_events[idx];
+  if (!ev) return;
+
+  const newTitle = prompt("기타 일정 제목 수정:", ev.title || "");
+  if (newTitle === null) return;
+  if (!newTitle.trim()) { alert("제목을 입력해 주세요."); return; }
+  const newTime = prompt("시간 수정 (예: 18:30, 종일이면 00:00):", ev.start_str || "00:00");
+  if (newTime === null) return;
+  const newNote = prompt("메모/장소 수정:", ev.note || "");
+  if (newNote === null) return;
+
+  saveSnapshot();
+  rec.custom_events[idx] = {
+    ...ev,
+    title: newTitle.trim(),
+    start_str: newTime.trim() || "00:00",
+    note: newNote
+  };
+  saveState(); renderAll();
+}
+
 function deleteCustomEvent(idx) {
   saveSnapshot();
   getDayRecord(selectedDate).custom_events.splice(idx, 1);
@@ -2946,7 +2972,7 @@ function renderSettingsBody() {
       </div>
       <div class="card-box">
         <strong>🔒 앱 잠금 비밀번호 · 신뢰할 수 있는 기기 관리</strong>
-        <div class="sec-sub">기본 비밀번호는 <strong>1234</strong>이며, 변경 시 SHA-256 해시로 안전하게 저장됩니다.</div>
+        <div class="sec-sub">설정된 비밀번호는 SHA-256 해시로 암호화되어 안전하게 저장됩니다.</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <input type="password" id="curPwInput" placeholder="현재 비밀번호" style="width:130px;" />
           <input type="password" id="newPwInput" placeholder="새 비밀번호" style="width:130px;" />
@@ -3452,7 +3478,7 @@ async function unlockPlanner() {
   let matched = false;
   const h = await sha256Hex(val);
   if (h) matched = (h === storedHash);
-  else matched = (val === "1234" && storedHash === DEFAULT_PW_HASH);
+  else matched = false;
 
   if (matched) {
     sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
