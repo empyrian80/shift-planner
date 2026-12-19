@@ -753,9 +753,152 @@
     text-align: center;
   }
   table.stats-tbl th { background: var(--paper-2); }
+  /* Lock Screen Overlay */
+  .lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: linear-gradient(145deg, #f4efe6 0%, #e9decb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .lock-overlay.hidden { display: none; }
+  .lock-card {
+    background: #fcf9f2;
+    border: 1.5px solid #d49b35;
+    border-radius: 20px;
+    box-shadow: 0 20px 55px rgba(43, 30, 18, 0.22);
+    width: 100%;
+    max-width: 360px;
+    padding: 32px 26px 26px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .lock-emblem {
+    background: linear-gradient(135deg, #4a3723 0%, #2b1e12 100%);
+    border: 2px solid #d49b35;
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(43, 30, 18, 0.28);
+  }
+  .lock-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #2b241c;
+    margin: 2px 0 0;
+  }
+  .lock-sub {
+    font-size: 13px;
+    color: #6f6354;
+    margin: 0;
+  }
+  .lock-input-wrap {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .lock-input {
+    flex: 1;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    padding: 11px 12px;
+    border: 1.5px solid #d5c5ab;
+    border-radius: 12px;
+    background: #fff;
+    outline: none;
+  }
+  .lock-input:focus {
+    border-color: #3d2e1e;
+    box-shadow: 0 0 0 3px rgba(61, 46, 30, 0.12);
+  }
+  .lock-trust-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #4a3723;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .lock-trust-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: #3d2e1e;
+    margin: 0;
+  }
+  .lock-err {
+    font-size: 12.5px;
+    color: #b8332a;
+    font-weight: 700;
+    min-height: 18px;
+  }
+  .lock-submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #4a3723 0%, #2b1e12 100%);
+    color: #fcf9f2;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .lock-submit-btn:hover { opacity: 0.94; }
+  .lock-foot-note {
+    font-size: 11.5px;
+    color: #8a7c6b;
+    line-height: 1.4;
+  }
 </style>
 </head>
 <body>
+
+<div id="lockOverlay" class="lock-overlay">
+  <div class="lock-card">
+    <div class="lock-emblem">
+      <svg width="52" height="52" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 20 L22 12 L32 18 L42 12 L48 20 Z" fill="#f6d37a"/>
+        <circle cx="22" cy="10" r="2" fill="#f6d37a"/>
+        <circle cx="32" cy="14" r="2.2" fill="#f6d37a"/>
+        <circle cx="42" cy="10" r="2" fill="#f6d37a"/>
+        <text x="32" y="45" font-size="23" font-weight="900" fill="#fcf9f2" text-anchor="middle" font-family="Georgia, serif" letter-spacing="1">BD</text>
+        <rect x="18" y="51" width="28" height="2.5" rx="1.2" fill="#d49b35"/>
+      </svg>
+    </div>
+    <div>
+      <div class="lock-title">빅대디 다이어리 플래너</div>
+      <p class="lock-sub">접근 보호를 위해 비밀번호를 입력해 주세요.</p>
+    </div>
+    <div class="lock-input-wrap">
+      <input type="password" id="lockPwInput" class="lock-input" placeholder="••••" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') unlockPlanner();" />
+      <button type="button" class="icon-btn" title="비밀번호 보기/숨기기" onclick="togglePwVisibility('lockPwInput', this)">👁</button>
+    </div>
+    <label class="lock-trust-row">
+      <input type="checkbox" id="lockTrustDeviceChk" />
+      이 기기를 신뢰할 수 있는 기기로 유지
+    </label>
+    <div id="lockErrMsg" class="lock-err"></div>
+    <button type="button" class="lock-submit-btn" onclick="unlockPlanner()">잠금 해제</button>
+    <div class="lock-foot-note">체크하지 않으면 브라우저 종료 시 자동으로 다시 잠깁니다.<br/>(초기 비밀번호: 1234 · 설정에서 변경 가능)</div>
+  </div>
+</div>
+
 
 <div id="alarmToast" class="alarm-toast">
   <div>
@@ -789,6 +932,7 @@
     <button id="notifPermBtn" onclick="requestNotifPermission()">권한허용</button>
     <button onclick="openSearchModal()">🔍 검색</button>
     <button onclick="undoSnapshot()">↩ 되돌리기</button>
+    <button onclick="manualLockPlanner()" title="플래너 즉시 잠금">🔒 잠금</button>
     <button class="primary" onclick="openSettingsModal()">⚙ 설정</button>
   </div>
 </div>
@@ -809,7 +953,7 @@
           <button id="vBtnWeek" onclick="setCalView('week')">주</button>
           <button id="vBtnDay" onclick="setCalView('day')">일</button>
         </div>
-        <div class="selected-date-pill" id="selectedDatePill">2026-12-16 (수)</div>
+        <div class="selected-date-pill" id="selectedDatePill">-</div>
       </div>
     </div>
 
@@ -882,6 +1026,9 @@
 </div>
 
 <script>
+const DEFAULT_PW_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+const TRUSTED_DEVICE_KEY = "bd_planner_trusted_device";
+const SESSION_UNLOCK_KEY = "bd_planner_session_unlocked";
 const STORAGE_KEY = "shift_planner_v3_full";
 const SNAPSHOT_KEY = "shift_planner_v3_snapshot";
 const SHIFT_OPTIONS = ["오전", "오후", "야간1", "야간2", "오전일부", "오후일부", "휴일"];
@@ -1321,6 +1468,7 @@ function getDefaultState() {
     annualLeaveTotal: 20,
     alertEnabled: true,
     ddayHidden: false,
+    passwordHash: DEFAULT_PW_HASH,
     dayShifts: EMBEDDED_DAY_SHIFTS || {},
     dayData: {},
     todos: [],
@@ -1385,6 +1533,7 @@ function packStateForStorage(st) {
     annualLeaveTotal: st.annualLeaveTotal || 20,
     alertEnabled: st.alertEnabled !== false,
     ddayHidden: !!st.ddayHidden,
+    passwordHash: st.passwordHash || DEFAULT_PW_HASH,
     packedDays,
     todos: st.todos || [],
     anniversaries: st.anniversaries || [],
@@ -1435,9 +1584,10 @@ function unpackStateFromStorage(rawObj) {
 }
 
 let state = loadState();
-let viewYear = 2026;
-let viewMonth = 12;
-let selectedDate = "2026-12-16";
+const _initToday = new Date();
+let viewYear = _initToday.getFullYear();
+let viewMonth = _initToday.getMonth() + 1;
+let selectedDate = fmtDate(_initToday);
 let calViewMode = "month";
 let activeTab = "daily";
 let selectedRowId = null;
@@ -2029,6 +2179,9 @@ function renderBookmarkRail() {
 
 function renderRightPage() {
   const box = document.getElementById("rightContent");
+  const prevListEl = box.querySelector(".item-list");
+  const prevListScroll = prevListEl ? prevListEl.scrollTop : 0;
+  const prevWinScroll = window.scrollY;
   const rec = getDayRecord(selectedDate);
   const shiftLabel = rec.is_vacation ? "휴가" : (rec.shifts.join(" + ") || "근무 미지정");
 
@@ -2254,6 +2407,13 @@ function renderRightPage() {
     `;
   } else if (activeTab === "stats") {
     renderStatsView(box);
+  }
+  const newListEl = box.querySelector(".item-list");
+  if (newListEl && prevListScroll > 0) {
+    newListEl.scrollTop = prevListScroll;
+  }
+  if (prevWinScroll > 0) {
+    window.scrollTo(window.scrollX, prevWinScroll);
   }
 }
 
@@ -2748,7 +2908,7 @@ function goToday() {
   renderAll();
 }
 
-function openSettingsModal() { movingState = null; document.getElementById("settingsModal").classList.add("open"); renderSettingsBody(); }
+function openSettingsModal() { movingState = null; document.getElementById("settingsModal").classList.add("open"); renderSettingsBody(); updateTrustedDeviceStatusUI(); }
 function closeModal(id) { movingState = null; document.getElementById(id).classList.remove("open"); }
 function switchSettingsTab(tab, btn) {
   settingsSubTab = tab;
@@ -2767,6 +2927,10 @@ function handleTplRowClick(idx) {
 
 function renderSettingsBody() {
   const body = document.getElementById("settingsBody");
+  const prevTplList = body.querySelector("[data-scroll='tpl-list']");
+  const prevTplScroll = prevTplList ? prevTplList.scrollTop : 0;
+  const modalEl = document.querySelector("#settingsModal .modal");
+  const prevModalScroll = modalEl ? modalEl.scrollTop : 0;
   if (settingsSubTab === "cycle") {
     body.innerHTML = `
       <div class="card-box">
@@ -2778,6 +2942,21 @@ function renderSettingsBody() {
             <input type="number" id="annualLeaveInput" value="${state.annualLeaveTotal || 20}" style="width:72px;" />
           </label>
           <button class="primary" onclick="saveCycleAndLeave()">저장</button>
+        </div>
+      </div>
+      <div class="card-box">
+        <strong>🔒 앱 잠금 비밀번호 · 신뢰할 수 있는 기기 관리</strong>
+        <div class="sec-sub">기본 비밀번호는 <strong>1234</strong>이며, 변경 시 SHA-256 해시로 안전하게 저장됩니다.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <input type="password" id="curPwInput" placeholder="현재 비밀번호" style="width:130px;" />
+          <input type="password" id="newPwInput" placeholder="새 비밀번호" style="width:130px;" />
+          <input type="password" id="confirmPwInput" placeholder="새 비밀번호 확인" style="width:130px;" />
+          <button class="primary" onclick="changePlannerPassword()">비밀번호 변경</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
+          <span class="sec-sub" id="trustedDeviceStatusText"></span>
+          <button onclick="revokeTrustedDevice()">이 기기 신뢰 해제</button>
+          <button class="danger" onclick="manualLockPlanner()">🔒 지금 잠그기</button>
         </div>
       </div>
       <div class="card-box">
@@ -2847,7 +3026,7 @@ function renderSettingsBody() {
             </div>
           </div>
         ` : ""}
-        <div style="display:flex;flex-direction:column;gap:6px;max-height:380px;overflow-y:auto;">
+        <div data-scroll="tpl-list" style="display:flex;flex-direction:column;gap:6px;max-height:380px;overflow-y:auto;">
           ${list.map((it, idx) => {
             const isThis = isMovingTpl && movingState.idx === idx;
             const isOther = isMovingTpl && movingState.idx !== idx;
@@ -2941,6 +3120,14 @@ function renderSettingsBody() {
         <div class="sec-sub">공유용 빈 템플릿 내보내기: 개인 일정·메모·일기·특이사항·클라우드 URL은 비우고, 5일 순환·빨간날 규칙·원본 기본 템플릿 뼈대만 JSON으로 내려받습니다.</div>
       </div>
     `;
+  }
+  updateTrustedDeviceStatusUI();
+  const newTplList = body.querySelector("[data-scroll='tpl-list']");
+  if (newTplList && prevTplScroll > 0) {
+    newTplList.scrollTop = prevTplScroll;
+  }
+  if (modalEl && prevModalScroll > 0) {
+    modalEl.scrollTop = prevModalScroll;
   }
 }
 
@@ -3221,6 +3408,118 @@ function runSearch() {
   `).join("") : `<div class="sec-sub">일치하는 검색 결과가 없습니다.</div>`;
 }
 
+
+// ==========================================
+// 초기 잠금 화면 (SHA-256 해시 검증 + 신뢰할 수 있는 기기 유지)
+// ==========================================
+async function sha256Hex(str) {
+  if (window.crypto && window.crypto.subtle) {
+    const enc = new TextEncoder().encode(str);
+    const buf = await window.crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return null;
+}
+
+function togglePwVisibility(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  if (inp.type === "password") { inp.type = "text"; if (btn) btn.textContent = "🙈"; }
+  else { inp.type = "password"; if (btn) btn.textContent = "👁"; }
+}
+
+function checkLockStateOnLoad() {
+  const overlay = document.getElementById("lockOverlay");
+  if (!overlay) return;
+  const trusted = localStorage.getItem(TRUSTED_DEVICE_KEY) === "1";
+  const sessionOk = sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1";
+  if (trusted || sessionOk) {
+    overlay.classList.add("hidden");
+  } else {
+    overlay.classList.remove("hidden");
+    setTimeout(() => { document.getElementById("lockPwInput")?.focus(); }, 100);
+  }
+}
+
+async function unlockPlanner() {
+  const inp = document.getElementById("lockPwInput");
+  const err = document.getElementById("lockErrMsg");
+  const trustChk = document.getElementById("lockTrustDeviceChk");
+  const val = (inp?.value || "").trim();
+  if (!val) { if (err) err.textContent = "비밀번호를 입력해 주세요."; return; }
+
+  const storedHash = state.passwordHash || DEFAULT_PW_HASH;
+  let matched = false;
+  const h = await sha256Hex(val);
+  if (h) matched = (h === storedHash);
+  else matched = (val === "1234" && storedHash === DEFAULT_PW_HASH);
+
+  if (matched) {
+    sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
+    if (trustChk && trustChk.checked) {
+      localStorage.setItem(TRUSTED_DEVICE_KEY, "1");
+    }
+    if (inp) inp.value = "";
+    if (err) err.textContent = "";
+    document.getElementById("lockOverlay")?.classList.add("hidden");
+    updateTrustedDeviceStatusUI();
+  } else {
+    if (err) err.textContent = "비밀번호가 일치하지 않습니다.";
+    if (inp) { inp.value = ""; inp.focus(); }
+  }
+}
+
+function manualLockPlanner() {
+  sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+  document.getElementById("lockOverlay")?.classList.remove("hidden");
+  document.getElementById("lockErrMsg").textContent = "";
+  const trustChk = document.getElementById("lockTrustDeviceChk");
+  if (trustChk) trustChk.checked = (localStorage.getItem(TRUSTED_DEVICE_KEY) === "1");
+  closeModal("settingsModal");
+  setTimeout(() => { document.getElementById("lockPwInput")?.focus(); }, 100);
+}
+
+function revokeTrustedDevice() {
+  localStorage.removeItem(TRUSTED_DEVICE_KEY);
+  updateTrustedDeviceStatusUI();
+  alert("이 기기의 신뢰 해제가 완료되었습니다. 다음번 브라우저 실행 시 비밀번호를 다시 묻습니다.");
+}
+
+function updateTrustedDeviceStatusUI() {
+  const el = document.getElementById("trustedDeviceStatusText");
+  if (!el) return;
+  const isTrusted = localStorage.getItem(TRUSTED_DEVICE_KEY) === "1";
+  el.innerHTML = isTrusted
+    ? "현재 상태: <strong style='color:var(--green);'>신뢰 기기 (자동 해제 유지됨)</strong>"
+    : "현재 상태: <strong>일반 기기 (브라우저 종료 시 다시 잠김)</strong>";
+}
+
+async function changePlannerPassword() {
+  const curVal = (document.getElementById("curPwInput")?.value || "").trim();
+  const newVal = (document.getElementById("newPwInput")?.value || "").trim();
+  const cfmVal = (document.getElementById("confirmPwInput")?.value || "").trim();
+  if (!curVal || !newVal || !cfmVal) { alert("모든 비밀번호 입력란을 채워주세요."); return; }
+  if (newVal !== cfmVal) { alert("새 비밀번호와 확인란이 일치하지 않습니다."); return; }
+  if (newVal.length < 4) { alert("비밀번호는 최소 4자리 이상으로 설정해 주세요."); return; }
+
+  const curHash = await sha256Hex(curVal);
+  const storedHash = state.passwordHash || DEFAULT_PW_HASH;
+  if (curHash && curHash !== storedHash) {
+    alert("현재 비밀번호가 일치하지 않습니다.");
+    return;
+  }
+  const newHash = await sha256Hex(newVal);
+  if (!newHash) { alert("이 브라우저에서는 보안 해시 계산을 지원하지 않습니다."); return; }
+  saveSnapshot();
+  state.passwordHash = newHash;
+  saveState();
+  document.getElementById("curPwInput").value = "";
+  document.getElementById("newPwInput").value = "";
+  document.getElementById("confirmPwInput").value = "";
+  alert("비밀번호가 성공적으로 변경되었습니다. (클라우드 동기화 시 다른 기기에도 적용됩니다.)");
+}
+
+checkLockStateOnLoad();
 renderAll();
 </script>
 </body>
